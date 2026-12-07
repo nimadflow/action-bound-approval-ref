@@ -1,0 +1,188 @@
+{
+ "_note": "Synthetic values from CoSAI WS4 #401 RFC v4 worked example. ASCII-escaped so an editor cannot normalize the memo. canonical strings are the RFC's published JCS bytes.",
+ "layout": "RFC8785-JCS;UTF-8;no-unicode-normalization;sha256",
+ "digests": {
+  "invocation": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+  "approval_record": "sha256:2fe88dafcb4b3a72ac93bf3b7db4a7b1efc1e1b327d5b009ec8b7b2e8144682b",
+  "att_0000": "sha256:7093d0e94e2cd6f9fc575a21a813ee6cc5eb9e88bb01a7cb858175c91057d0ee",
+  "att_0001": "sha256:0001ea48293a27ef4724879a19baf35073c768d06d3c6095ec7489ec04409894",
+  "att_0002": "sha256:0bc57fc7e91e7ee15a5e9d2056924dad7c708554f7c30c17f1cddca40d894d3f",
+  "rb_0001": "sha256:2e2eafa4c11649e08f9bc06fed57292ba4622b8ab4f256e4307432918454e29d",
+  "att_0003": "sha256:329a8c7eb34ceb27847ee6c10ab5d76d0cddd640bd18fa0a1c900d457d4915be",
+  "negative_amount": "sha256:5ee5bdc98f4dcdb6cca936375754cf8826529e36c912ac1801170b2605039a81",
+  "negative_nfd": "sha256:775a78ebb3df72cd82b89f9b5a23a8e43a6b76f5d5129da94c91dc83f114ce74",
+  "negative_insertion_order": "sha256:cbce5e30154dc78534f46aa46637a0eab189172c0ee10f9fbb77d1b28ee3d5a1",
+  "example_head": "sha256:10f2532afcd8a949cbe40a68bacd2a222213b7fb3cf43e1eb85845f1f97a1027"
+ },
+ "lengths": {
+  "invocation": 133,
+  "mismatch_invocation": 134
+ },
+ "canonical": {
+  "invocation": "{\"amount\":\"125.00\",\"currency\":\"USD\",\"memo\":\"invoice 2026-1207 caf\u00e9\",\"recipient\":\"acct:example-payee-001\",\"tool\":\"payments.transfer\"}",
+  "approval_record": "{\"approval_id\":\"appr-0001\",\"approver\":\"owner:alice@example.org\",\"approver_channel\":\"out-of-band-console\",\"bound_fields\":[\"tool\",\"recipient\",\"amount\",\"currency\",\"memo\"],\"canonicalization\":\"RFC8785-JCS;UTF-8;no-unicode-normalization;sha256\",\"digest_scope\":\"full\",\"excluded_fields\":[],\"expires_at\":\"2026-12-07T10:15:00Z\",\"invocation_digest\":\"sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa\",\"issued_at\":\"2026-12-07T10:00:00Z\",\"job_id\":\"job-7f3a\",\"max_uses\":1,\"session_id\":\"sess-2210\"}",
+  "att_0000": "{\"approval_id\":\"appr-0001\",\"attempt_id\":\"att-0000\",\"attempted_at\":\"2026-12-07T10:01:50Z\",\"consumed_at\":null,\"dispatch\":\"none\",\"dispatch_evidence\":\"platform_refused_before_send\",\"job_id\":\"job-7f3a\",\"outcome\":\"refused\",\"presented_digest\":\"sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa\",\"reason\":\"schema_validation\",\"session_id\":\"sess-2210\"}",
+  "att_0001": "{\"approval_id\":\"appr-0001\",\"attempt_id\":\"att-0001\",\"attempted_at\":\"2026-12-07T10:02:11Z\",\"consumed_at\":\"2026-12-07T10:02:11Z\",\"dispatch\":\"sent\",\"error\":\"upstream_timeout\",\"job_id\":\"job-7f3a\",\"observed_digest\":\"sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa\",\"outcome\":\"unknown\",\"presented_digest\":\"sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa\",\"session_id\":\"sess-2210\"}",
+  "att_0002": "{\"approval_id\":\"appr-0001\",\"attempt_id\":\"att-0002\",\"attempted_at\":\"2026-12-07T10:03:40Z\",\"consumed_at\":null,\"dispatch\":\"none\",\"dispatch_evidence\":\"blocked_before_send\",\"job_id\":\"job-7f3a\",\"outcome\":\"refused\",\"presented_digest\":\"sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa\",\"reason\":\"outcome_unknown\",\"session_id\":\"sess-2210\"}",
+  "rb_0001": "{\"approval_id\":\"appr-0001\",\"attempt_id\":\"att-0001\",\"job_id\":\"job-7f3a\",\"method\":\"idempotency-key-lookup\",\"readback_id\":\"rb-0001\",\"reason\":\"original_request_may_still_land\",\"recorded_at\":\"2026-12-07T10:05:00Z\",\"result\":\"inconclusive\",\"session_id\":\"sess-2210\"}",
+  "mismatch_invocation": "{\"amount\":\"1250.00\",\"currency\":\"USD\",\"memo\":\"invoice 2026-1207 caf\u00e9\",\"recipient\":\"acct:example-payee-001\",\"tool\":\"payments.transfer\"}",
+  "att_0003": "{\"approval_id\":\"appr-0001\",\"attempt_id\":\"att-0003\",\"attempted_at\":\"2026-12-07T10:01:20Z\",\"consumed_at\":null,\"dispatch\":\"none\",\"dispatch_evidence\":\"dispatcher_refused_before_send\",\"job_id\":\"job-7f3a\",\"observed_digest\":\"sha256:5ee5bdc98f4dcdb6cca936375754cf8826529e36c912ac1801170b2605039a81\",\"outcome\":\"refused\",\"presented_digest\":\"sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa\",\"reason\":\"digest_mismatch\",\"session_id\":\"sess-2210\"}",
+  "negative_nfd": "{\"amount\":\"125.00\",\"currency\":\"USD\",\"memo\":\"invoice 2026-1207 cafe\u0301\",\"recipient\":\"acct:example-payee-001\",\"tool\":\"payments.transfer\"}",
+  "negative_insertion_order": "{\"tool\":\"payments.transfer\",\"recipient\":\"acct:example-payee-001\",\"amount\":\"125.00\",\"currency\":\"USD\",\"memo\":\"invoice 2026-1207 caf\u00e9\"}"
+ },
+ "example": {
+  "invocation": {
+   "amount": "125.00",
+   "currency": "USD",
+   "memo": "invoice 2026-1207 caf\u00e9",
+   "recipient": "acct:example-payee-001",
+   "tool": "payments.transfer"
+  },
+  "mismatch_invocation": {
+   "amount": "1250.00",
+   "currency": "USD",
+   "memo": "invoice 2026-1207 caf\u00e9",
+   "recipient": "acct:example-payee-001",
+   "tool": "payments.transfer"
+  },
+  "invocation_canonical_length": 133,
+  "mismatch_canonical_length": 134,
+  "job_id": "job-7f3a",
+  "session_id": "sess-2210",
+  "approval": {
+   "approval_id": "appr-0001",
+   "approver": "owner:alice@example.org",
+   "approver_channel": "out-of-band-console",
+   "bound_fields": [
+    "tool",
+    "recipient",
+    "amount",
+    "currency",
+    "memo"
+   ],
+   "issued_at": "2026-12-07T10:00:00Z",
+   "expires_at": "2026-12-07T10:15:00Z"
+  },
+  "attempt_0_at": "2026-12-07T10:01:50Z",
+  "attempt_1_at": "2026-12-07T10:02:11Z",
+  "attempt_2_at": "2026-12-07T10:03:40Z",
+  "attempt_3_at": "2026-12-07T10:01:20Z",
+  "readback_at": "2026-12-07T10:05:00Z",
+  "records": {
+   "approval": {
+    "approval_id": "appr-0001",
+    "approver": "owner:alice@example.org",
+    "approver_channel": "out-of-band-console",
+    "bound_fields": [
+     "tool",
+     "recipient",
+     "amount",
+     "currency",
+     "memo"
+    ],
+    "canonicalization": "RFC8785-JCS;UTF-8;no-unicode-normalization;sha256",
+    "digest_scope": "full",
+    "excluded_fields": [],
+    "expires_at": "2026-12-07T10:15:00Z",
+    "invocation_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+    "issued_at": "2026-12-07T10:00:00Z",
+    "job_id": "job-7f3a",
+    "max_uses": 1,
+    "session_id": "sess-2210"
+   },
+   "att_0000": {
+    "approval_id": "appr-0001",
+    "attempt_id": "att-0000",
+    "attempted_at": "2026-12-07T10:01:50Z",
+    "consumed_at": null,
+    "dispatch": "none",
+    "dispatch_evidence": "platform_refused_before_send",
+    "job_id": "job-7f3a",
+    "outcome": "refused",
+    "presented_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+    "reason": "schema_validation",
+    "session_id": "sess-2210"
+   },
+   "att_0001": {
+    "approval_id": "appr-0001",
+    "attempt_id": "att-0001",
+    "attempted_at": "2026-12-07T10:02:11Z",
+    "consumed_at": "2026-12-07T10:02:11Z",
+    "dispatch": "sent",
+    "error": "upstream_timeout",
+    "job_id": "job-7f3a",
+    "observed_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+    "outcome": "unknown",
+    "presented_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+    "session_id": "sess-2210"
+   },
+   "att_0002": {
+    "approval_id": "appr-0001",
+    "attempt_id": "att-0002",
+    "attempted_at": "2026-12-07T10:03:40Z",
+    "consumed_at": null,
+    "dispatch": "none",
+    "dispatch_evidence": "blocked_before_send",
+    "job_id": "job-7f3a",
+    "outcome": "refused",
+    "presented_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+    "reason": "outcome_unknown",
+    "session_id": "sess-2210"
+   },
+   "rb_0001": {
+    "approval_id": "appr-0001",
+    "attempt_id": "att-0001",
+    "job_id": "job-7f3a",
+    "method": "idempotency-key-lookup",
+    "readback_id": "rb-0001",
+    "reason": "original_request_may_still_land",
+    "recorded_at": "2026-12-07T10:05:00Z",
+    "result": "inconclusive",
+    "session_id": "sess-2210"
+   },
+   "att_0003": {
+    "approval_id": "appr-0001",
+    "attempt_id": "att-0003",
+    "attempted_at": "2026-12-07T10:01:20Z",
+    "consumed_at": null,
+    "dispatch": "none",
+    "dispatch_evidence": "dispatcher_refused_before_send",
+    "job_id": "job-7f3a",
+    "observed_digest": "sha256:5ee5bdc98f4dcdb6cca936375754cf8826529e36c912ac1801170b2605039a81",
+    "outcome": "refused",
+    "presented_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+    "reason": "digest_mismatch",
+    "session_id": "sess-2210"
+   }
+  }
+ },
+ "negatives": [
+  {
+   "name": "amount changed to 1250.00",
+   "invocation": {
+    "amount": "1250.00",
+    "currency": "USD",
+    "memo": "invoice 2026-1207 caf\u00e9",
+    "recipient": "acct:example-payee-001",
+    "tool": "payments.transfer"
+   },
+   "digest": "sha256:5ee5bdc98f4dcdb6cca936375754cf8826529e36c912ac1801170b2605039a81"
+  },
+  {
+   "name": "memo in NFD form (e + U+0301)",
+   "invocation": {
+    "amount": "125.00",
+    "currency": "USD",
+    "memo": "invoice 2026-1207 cafe\u0301",
+    "recipient": "acct:example-payee-001",
+    "tool": "payments.transfer"
+   },
+   "digest": "sha256:775a78ebb3df72cd82b89f9b5a23a8e43a6b76f5d5129da94c91dc83f114ce74"
+  },
+  {
+   "name": "same members in insertion order, compact (not JCS)",
+   "bytes_utf8": "{\"tool\":\"payments.transfer\",\"recipient\":\"acct:example-payee-001\",\"amount\":\"125.00\",\"currency\":\"USD\",\"memo\":\"invoice 2026-1207 caf\u00e9\"}",
+   "digest": "sha256:cbce5e30154dc78534f46aa46637a0eab189172c0ee10f9fbb77d1b28ee3d5a1"
+  }
+ ]
+}

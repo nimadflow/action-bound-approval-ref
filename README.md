@@ -1,13 +1,15 @@
 # action-bound-approval-ref
 
-A small reference implementation of **action-bound one-time approval**, the human-in-the-loop pattern proposed in CoSAI WS4 issue #401 (RFC v2.1).
+A small reference implementation of **action-bound one-time approval**, the human-in-the-loop pattern proposed in CoSAI WS4 issue #401.
+
+This tree follows the **v4** record rules for the worked example: dispatcher-computed `observed_digest` (R2.7) and the v3 dispatch and read-back rules those vectors use (R2.4, R2.6). It started as the v2.1 record rules. The sections below say which v4 rules are in this code and which are not.
 
 Author: Sang Hyun Hwang (@nimadflow), Independent Researcher (South Korea)
 License: Apache-2.0
 
 ## What this is, and what it is not
 
-It reproduces the RFC's synthetic worked example byte for byte and shows that the pattern can actually run: canonicalize an invocation, issue an approval bound to it, spend the approval on the first attempt, record every attempt including refused ones, keep an append-only hash-chained log, and verify that log from the command line.
+It reproduces the RFC's synthetic worked example byte for byte and shows that the pattern can actually run: canonicalize an invocation, issue an approval bound to it, spend the approval when a call is dispatched, record every attempt including refused ones, append a read-back without editing the unknown attempt, keep an append-only hash-chained log, and verify that log from the command line.
 
 **It is not a security proof.** It does not evaluate any deployed system, and passing its tests says the code matches the RFC text, not that the pattern defeats a real attacker. See [Limits](#limits-read-this).
 
@@ -15,14 +17,14 @@ Placement of the pattern inside WS4 is the chairs' call. The RFC text is the sou
 
 ## Run it
 
-Python 3.9 or newer. One third-party dependency, the `jcs` library (RFC 8785). Everything else is the standard library.
+Python 3.9 or newer. One runtime dependency, the `jcs` library (RFC 8785). Everything else is the standard library. An optional second JCS library, `rfc8785`, is used only by the cross-check tests when it is installed (`pip install 'aba-ref[crosscheck]'`).
 
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install jcs
 export PYTHONPATH=src            # or: .venv/bin/pip install -e .
 
-.venv/bin/python -m unittest -v          # 4 RFC digests + 3 negative vectors + lifecycle tests
+.venv/bin/python -m unittest -v          # v4 digests, att-0003, lifecycle, dispatch rules
 .venv/bin/python -m aba_ref demo         # the worked example end to end
 ```
 
@@ -32,10 +34,11 @@ Captured output from a real run is in [`examples/`](examples/).
 
 | Command | What it does |
 |---|---|
-| `demo` | Runs the RFC example, compares each digest with the published value, verifies the log, runs the negatives, then shows tamper and truncation behavior on copies of the log. |
+| `demo` | Runs the v4 worked example, compares each digest with the published value, verifies the log, runs the byte negatives and att-0003, then shows tamper and truncation on copies of the log. |
 | `digest FILE.json` | Canonicalizes a JSON file (JCS, UTF-8) and prints its digest. `--show-bytes` prints the canonical bytes. |
 | `issue ...` | Records an approval for an invocation file (`--log --invocation --approval-id --approver --channel --job --session --expires-at`). |
-| `attempt ...` | Presents an invocation file against an approval. The executor is a stub (`--simulate success\|timeout`); nothing real happens. Exit code 3 means refused. |
+| `attempt ...` | Presents an invocation file against an approval. The executor is a stub (`--simulate success\|timeout\|schema-refusal\|reject`). `--presented-digest` is the caller's claim when it differs from the file the dispatcher would send. Exit code 3 means refused. |
+| `readback ...` | Appends a read-back for an attempt whose outcome is `unknown`. |
 | `verify LOG` | Verifies the chain and every rule. Exit 0 confirmed, 1 not confirmed. Optional `--invocation FILE --approval-id ID`, `--expect-head DIGEST`, `--expect-length N`. |
 | `head LOG` | Prints the head digest and length. Store these somewhere else to detect truncation. |
 | `corpus-check FILE` | Optional. Checks a local copy of one AER-1 corpus file, see below. |
@@ -50,19 +53,28 @@ Captured output from a real run is in [`examples/`](examples/).
 
 ## Test vectors
 
-All of these are in `testdata/rfc401_v2_1_vectors.json` (ASCII-escaped so an editor cannot silently normalize the memo) and are asserted exactly by `tests/test_rfc_vectors.py`.
+All of these are in `testdata/rfc401_v4_vectors.json` (ASCII-escaped so an editor cannot silently normalize the memo) and are asserted exactly by `tests/test_rfc_vectors.py`.
+
+The canonical JSON text from the RFC is hashed with the standard-library SHA-256, then produced again by `jcs`. When `rfc8785` is installed, that package (Andrew Rundgren's reference implementation, a different codebase from `jcs`) must emit the same bytes.
 
 | Vector | Digest |
 |---|---|
 | Invocation (133 JCS bytes, NFC `é`) | `sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa` |
 | Approval record | `sha256:2fe88dafcb4b3a72ac93bf3b7db4a7b1efc1e1b327d5b009ec8b7b2e8144682b` |
-| Attempt 1 (failed, consumed) | `sha256:79a23d052925c480433fe0910e4f3cf0f01483cba3718d03353225bb1d74a116` |
-| Attempt 2 (refused, `consumed_at` null) | `sha256:8c2421ec5bdffc22a1e4cb40855f6cf1863742b8a0646b8e35c46e90d8ca980e` |
-| Negative: `amount` is `"1250.00"` | `sha256:5ee5bdc98f4dcdb6cca936375754cf8826529e36c912ac1801170b2605039a81` |
+| att-0000 (no-dispatch refusal, `schema_validation`) | `sha256:7093d0e94e2cd6f9fc575a21a813ee6cc5eb9e88bb01a7cb858175c91057d0ee` |
+| att-0001 (dispatched timeout, outcome `unknown`, with `observed_digest`) | `sha256:0001ea48293a27ef4724879a19baf35073c768d06d3c6095ec7489ec04409894` |
+| att-0002 (retry refused while unknown) | `sha256:0bc57fc7e91e7ee15a5e9d2056924dad7c708554f7c30c17f1cddca40d894d3f` |
+| rb-0001 (inconclusive read-back) | `sha256:2e2eafa4c11649e08f9bc06fed57292ba4622b8ab4f256e4307432918454e29d` |
+| att-0003 (presented digest matches, bytes about to send do not) | `sha256:329a8c7eb34ceb27847ee6c10ab5d76d0cddd640bd18fa0a1c900d457d4915be` |
+| Negative: `amount` is `"1250.00"` (also att-0003's `observed_digest`) | `sha256:5ee5bdc98f4dcdb6cca936375754cf8826529e36c912ac1801170b2605039a81` |
 | Negative: memo in NFD (`e` + U+0301) | `sha256:775a78ebb3df72cd82b89f9b5a23a8e43a6b76f5d5129da94c91dc83f114ce74` |
 | Negative: members in insertion order, compact, not JCS | `sha256:cbce5e30154dc78534f46aa46637a0eab189172c0ee10f9fbb77d1b28ee3d5a1` |
 
-The lifecycle tests drive the real issue / attempt code with the example's ids and timestamps and assert that the records it writes are identical to the published ones, so the published digests are reproduced by the lifecycle itself, not only by hashing hand-copied objects.
+att-0000, att-0002, and rb-0001 are the v3 records. v4 left their bytes alone. att-0001 gained `observed_digest`, so its record digest changed. att-0003 is the v4 negative vector. This version writes those records. The earlier v2.1 attempt digests belonged to a `failed` timeout and to a second refusal whose reason was `approval_already_consumed`.
+
+The lifecycle tests drive `issue_approval`, `attempt`, and `read_back` with the example's ids and timestamps and require the records to be identical to the published ones. att-0003 is produced the same way on a fresh copy of the approval, with `attempt_id` set to `att-0003`.
+
+A success record that carries the approved value only in `presented_digest`, with `observed_digest` missing or equal to the `"1250.00"` digest, does not verify. An implementation that accepts that record has not implemented R2.7.
 
 ## How the log works
 
@@ -74,31 +86,59 @@ record_digest = digest(JCS(record))
 entry_digest  = digest(JCS(entry))        # stored in the line as "entry_digest"
 ```
 
-The chain detects an edited record, a reordered line, and a removed middle entry. It does **not** detect removal of the tail. `verify` says so every time unless you pass `--expect-head` or `--expect-length`, which you must obtain from somewhere the log writer cannot rewrite. The demo shows both cases. For the example, the head digest of the three-entry log is `sha256:f27b8097a03c6696ab9d4cb98fd77852a9d9223f055f16927c205f2bf31fefe5`.
+`kind` is `approval`, `attempt`, or `readback`. `observed_digest`, when the record has one, is a member of `record`, so the entry hash covers it. That is this illustration of R2.7.1: the dispatcher writes the digest into the bytes it chains. There is no signature.
+
+The chain detects an edited record, a reordered line, and a removed middle entry. It does **not** detect removal of the tail. `verify` says so every time unless you pass `--expect-head` or `--expect-length`, which you must obtain from somewhere the log writer cannot rewrite. The demo shows both cases. For the example, the head digest of the five-entry log (approval, att-0000, att-0001, att-0002, rb-0001) is `sha256:10f2532afcd8a949cbe40a68bacd2a222213b7fb3cf43e1eb85845f1f97a1027`.
 
 "Append-only" is a property of this code (an exclusive lock, a chain check before every append, and no API that edits or removes), not of the filesystem. Someone with write access to the file can rewrite all of it; the external anchor is what turns that into something you can detect.
 
-## How it maps to the RFC (R1 to R4)
+## How it maps to the RFC
 
-| RFC item | Where it lives | Notes |
+| RFC item | In this reference | Where |
 |---|---|---|
-| R1.1 approval is its own event: who, digest, scope, context, expiry, consumption | `approval.issue_approval`, record fields | Consumption is shown in the attempt records. |
-| R1.2 survives the session | JSON Lines file, fsync after each append | Durable as far as the file is. |
-| R1.3 append-only, tamper-evident | `log.py`, `verify.py` | Chain plus optional external head and length. Truncation caveat above. |
-| R1.4 digests, not raw payloads | records carry digests | The invocation itself is never written to the log. |
-| R2.1 consumed at attempt time, whatever the outcome | `approval.attempt` | Spent before the executor runs. |
-| R2.2 every attempt leaves a record; consumption and outcome together | `approval.attempt` | `consumed_at` is null when the approval was already consumed or expired (the v2.1 sentence). |
-| R2.3 refused attempts recorded with a reason | `decide()` reasons | `approval_unknown`, `context_mismatch`, `approval_already_consumed`, `approval_expired`, `digest_mismatch`, `invocation_not_canonicalizable`. |
-| R2.4 no silent re-arm | no re-arm API; verifier flags a second consumption | |
-| R2.5 do not record consumption only on success | consumption is recorded for failures too | |
-| R3.1 bound to job or session, in the approval and every attempt | records carry `job_id`, `session_id` | |
-| R3.2 approver, expiry, use count of one | record fields; `max_uses` other than 1 is rejected | |
-| R3.3 other job or session is refused | `decide()` | |
-| R4.1 default digest is the full canonical invocation | `issue_approval` requires `bound_fields` to cover every member | |
-| R4.2 published byte layout, ordering rule | the layout section above; unknown label is not confirmed | |
-| R4.3 JCS and UTF-8 recommended, no normalization | `canonicalize.py` | |
-| R4.4 subset digests need a published schema | **not implemented.** Only `digest_scope: "full"` is accepted. | |
-| R4.5 excluded fields listed | `excluded_fields` is always `[]` here | Meaningful only once R4.4 exists. |
+| R1.1 approval is its own event: who, digest, scope, context, expiry | yes | `issue_approval` |
+| R1.2 survives the session | yes, as far as the file | JSON Lines, fsync after each append |
+| R1.3 append-only, tamper-evident | yes, with the truncation caveat above | `log.py`, `verify.py` |
+| R1.4 digests, not raw payloads | yes | the invocation itself is never written to the log |
+| R2.1 consumed at dispatch | yes | a refusal before send does not consume |
+| R2.2 every attempt leaves a record; consumption and outcome together | yes | `consumed_at` is null when the attempt consumes nothing |
+| R2.3 refused attempts recorded with a reason | yes | see the reason list below |
+| R2.4.1 no-dispatch consumes nothing; the same approval may be reused | yes | `dispatch: none` plus `dispatch_evidence` |
+| R2.4.2 outcome `unknown` when the record cannot show what happened; the approval stays consumed | yes | a timeout after send is `unknown` |
+| R2.4.3 no new approval while an outcome is `unknown` | yes, for the same `job_id` | `issue_approval` and the verifier |
+| R2.4.4 no retry while `unknown` | yes | reason `outcome_unknown` |
+| R2.5 do not record consumption only on success | yes | failed and unknown attempts record consumption too |
+| R2.6.1 read-back is its own appended entry | yes | kind `readback` |
+| R2.6.2 a new approval only after non-execution is confirmed | yes | needs `late_arrival: rejected` or `original_request: cannot_land` |
+| R2.6.3 a changed version is reconciled first | held blocked | `version_changed` stays blocked; there is no reconcile step |
+| R2.6.4 an inconclusive read-back leaves the action blocked | yes | the published rb-0001 |
+| R2.7.1 `observed_digest` computed by the dispatcher over the bytes it sent or was about to send, inside the chained record | yes | `attempt()` hashes `invocation`; the caller cannot pass `observed_digest` |
+| R2.7.2 both digests on the attempt, including a refusal | yes for dispatch and for `digest_mismatch` | att-0000 and att-0002 omit `observed_digest` because v4 left those v3 records unchanged |
+| R2.7.3 a difference is `digest_mismatch`, even when `presented_digest` matches the approval | yes | att-0003; the verifier rejects a success built from `presented_digest` alone |
+| R2.7.4 the same party writes the dispatch evidence | yes, inside this process | `attempt()` chooses `dispatch_evidence` |
+| R2.7.5 high-impact no-dispatch or `not_executed` counts only with another operator's key | illustrated with a label | `impact=high` and `evidence_operator`. There is no key. See below. |
+| R3.1 bound to job or session | yes | `job_id`, `session_id` on the approval and on every attempt |
+| R3.2 approver, expiry, use count of one | yes | `max_uses` other than 1 is rejected |
+| R3.3 another job or session is refused | yes | reason `context_mismatch`, and it consumes nothing |
+| R3.4 target principal or account scope | no | deployment choice; this reference has no such field |
+| R4.1 default digest is the full canonical invocation | yes | `bound_fields` must name every member |
+| R4.2 published byte layout | yes | an unknown label is not confirmed |
+| R4.3 JCS, UTF-8, no normalization | yes | `canonicalize.py` |
+| R4.4 subset digests | no | only `digest_scope: "full"` is accepted |
+| R4.5 excluded fields listed | empty list only | meaningful once R4.4 exists |
+| R4.6 a change to a bound field invalidates the approval | yes | the digest check |
+| R5.1 consumption store and policy gate outside the model | no | one process; there is no model boundary |
+| R5.2 the agent cannot inspect, forge, or clear that state | no | the functions are ordinary Python |
+
+Refusal reasons this code writes: `approval_unknown`, `context_mismatch`, `outcome_unknown`, `approval_already_consumed`, `approval_expired`, `schema_validation`, `invocation_not_canonicalizable`, `digest_mismatch`.
+
+### R2.7.5 in this tree
+
+The published worked example, including att-0003, has no operator field. Adding one would change the published digests, and v4 says those digests stay as printed. Records that omit `impact` verify as the RFC wrote them.
+
+Pass `impact="high"` when the call is high-impact. A no-dispatch refusal or a `not_executed` statement then counts as evidence that nothing left only when `evidence_operator` is `other_operator`. Otherwise `attempt()` records outcome `unknown`, `dispatch` `unshown`, error `no_independent_operator`, and consumes the approval. `unshown` is a value this reference uses so it does not claim `dispatch: none` for evidence R2.7.5 does not accept.
+
+`other_operator` and `agent_host` are labels. A deployment that implements R2.7.5 checks a signature from a key the agent host does not hold. This file has no keys.
 
 ## How it relates to AER-1
 
@@ -108,7 +148,7 @@ The chain detects an edited record, a reordered line, and a removed middle entry
 - **§3.3** (input commitment over the exact bytes, with a published layout and member ordering rule): the layout section and the insertion-order negative vector follow the same idea.
 - **§13** (security considerations: chains and truncation, and a standalone record not being bound to a job, session or principal, so replay needs a context binding): the chain truncation caveat above, and the job and session binding in R3.
 
-The RFC text suggests approval records could be carried as AER-1 entries or alongside them. Nothing here tries to do that.
+The RFC text suggests approval records could be carried as AER-1 entries or alongside them. Nothing here tries to do that. AMEP v0.3 §5.14 rule 5 is the source the RFC cites for R2.7.5. This repository does not speak AMEP.
 
 ### Optional: AER-1 corpus adapter (one file only)
 
@@ -121,21 +161,26 @@ The corpus is not vendored or downloaded by the tests. To run against a copy: `A
 ## Limits (read this)
 
 - **No UI integrity.** Nothing here checks that the human was shown the bound fields (the RFC's own caveat, §3.2.9 of the tool design guide).
-- **Nothing stops a caller from issuing an approval.** The RFC says untrusted content must not be able to approve. That is a property of the approval channel, which is outside this code. `issue_approval` is a plain function.
-- **Digests are chained, not signed.** No keys, no signatures, no identity proof. `approver` is a string.
+- **Nothing stops a caller from issuing an approval.** The RFC says untrusted content must not be able to approve. That is a property of the approval channel, which is outside this code. `issue_approval` is a plain function. R5 asks for a store the model cannot touch. This process does not have that split.
+- **Digests are chained, not signed.** No keys, no signatures, no identity proof. `approver` is a string. `evidence_operator` is a string.
 - **Timestamps come from the producer's clock** and are checked for consistency, not for truth.
-- **Crash window.** The attempt record is written after the executor returns. A hard process kill during execution leaves no record and the approval un-spent in the log. Exceptions and `KeyboardInterrupt` are recorded. A production design needs a write-ahead record.
+- **Crash window.** The dispatched attempt is appended after the stub executor returns. A hard process kill in that window leaves no attempt line, so the approval is still unspent in the log. The verifier enforces the unknown-outcome rules when the line is present. Exceptions and `KeyboardInterrupt` are recorded before they propagate.
 - **Single machine.** An exclusive file lock serializes writers on one host. No distributed consensus.
-- **Stub executor only.** No real payments or side effects. Values are synthetic.
+- **Stub executor only.** No real payments or side effects. Values are synthetic. No network calls.
 
 ### Choices that go beyond the RFC text
 
-The RFC is silent or loose on these; they are choices of this code and open questions for the pattern.
+The RFC is silent or loose on these; they are choices of this code.
 
-1. A wrong digest presented in the **right** job and session spends the approval (`digest_mismatch`, `consumed_at` set). Reasoning: it is an attempt against a live approval (R2.1, R2.2), and quiet probing is what R2.5 worries about.
-2. A wrong job or session never spends it (`context_mismatch`, `consumed_at` null), so an outsider cannot burn someone else's approval.
+1. A digest mismatch discovered before send does not consume the approval (R2.4.1 and R2.7.3). The same approval can be used for a later matching invocation. The v2.1 tree spent the approval on any wrong digest in the right job. v3 moved consumption to dispatch, and this tree follows that.
+2. A wrong job or session never spends the approval (`context_mismatch`), so a different context cannot burn it.
 3. Expiry is exclusive: an attempt at exactly `expires_at` is refused.
-4. An invocation that cannot be canonicalized is still recorded (`presented_digest` null) and spends a live approval.
+4. An invocation that cannot be canonicalized is still recorded (`presented_digest` null, `observed_digest` null) and does not consume.
+5. After dispatch, `upstream_timeout`, an unexpected exception (`executor_exception`), and `KeyboardInterrupt` (`interrupted`) are outcome `unknown`. Any other `ToolError` code is outcome `failed` because the tool returned a definite error. Both consume the approval.
+6. "No new approval while an outcome is unknown" is applied to the same `job_id`. A different job can still receive an approval.
+7. `result: version_changed` keeps the action blocked even if a later read-back would otherwise confirm non-execution. This reference has no reconcile operation.
+8. att-0000 and att-0002 omit `observed_digest` so their published digests stay the v3 values. A `digest_mismatch` refusal and every dispatched attempt include it.
+9. Attempt ids are unique labels shaped like `att-0000`. The producer assigns the next free id from `att-0000` unless the caller passes one. att-0003 is passed in, on its own fresh log. The verifier checks the shape and rejects duplicates. It does not require a dense sequence.
 
 ## Layout
 
@@ -143,13 +188,13 @@ The RFC is silent or loose on these; they are choices of this code and open ques
 README.md  LICENSE  NOTICE  pyproject.toml
 src/aba_ref/
   canonicalize.py   JCS bytes + digest, strict JSON loading
-  approval.py       issue, consume-on-attempt, refusal, shared decide()
+  approval.py       issue, dispatch, refusal, read-back, shared classify()
   log.py            append-only hash-chained log
   verify.py         verifier
   corpus.py         optional AER-1 unicode-vectors adapter
   cli.py, __main__.py
-tests/              unittest; RFC vectors, canonicalization, lifecycle, tamper, corpus adapter
-testdata/rfc401_v2_1_vectors.json
+tests/              unittest; RFC vectors, canonicalization, lifecycle, dispatch rules, corpus adapter
+testdata/rfc401_v4_vectors.json
 examples/           captured demo and test output
 ```
 

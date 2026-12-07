@@ -5,25 +5,45 @@
 == 2. Issue the approval (bound to job, session, approver, expiry, one use) ==
   [OK] approval record digest
         sha256:2fe88dafcb4b3a72ac93bf3b7db4a7b1efc1e1b327d5b009ec8b7b2e8144682b
-== 3. Attempt 1: live, consumes the approval, tool fails ==
-  outcome=failed consumed_at=2026-12-07T10:02:11Z error=upstream_timeout
-  [OK] attempt 1 digest
-        sha256:79a23d052925c480433fe0910e4f3cf0f01483cba3718d03353225bb1d74a116
-== 4. Attempt 2: approval already consumed, refused and still recorded ==
-  outcome=refused consumed_at=None reason=approval_already_consumed
-  [OK] attempt 2 digest
-        sha256:8c2421ec5bdffc22a1e4cb40855f6cf1863742b8a0646b8e35c46e90d8ca980e
-== 5. Verify the log ==
-entries: 3
-head:    sha256:f27b8097a03c6696ab9d4cb98fd77852a9d9223f055f16927c205f2bf31fefe5
+== 3. att-0000: platform refuses before send, approval stays usable ==
+  outcome=refused dispatch=none consumed_at=None reason=schema_validation
+  [OK] att-0000 digest
+        sha256:7093d0e94e2cd6f9fc575a21a813ee6cc5eb9e88bb01a7cb858175c91057d0ee
+== 4. att-0001: dispatched, then times out. Outcome is unknown. observed_digest is the bytes sent ==
+  outcome=unknown dispatch=sent consumed_at=2026-12-07T10:02:11Z error=upstream_timeout
+  observed_digest=sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa
+  [OK] att-0001 digest
+        sha256:0001ea48293a27ef4724879a19baf35073c768d06d3c6095ec7489ec04409894
+== 5. att-0002: retry while the outcome is unknown. Refused before send, consumes nothing ==
+  outcome=refused dispatch=none consumed_at=None reason=outcome_unknown
+  [OK] att-0002 digest
+        sha256:0bc57fc7e91e7ee15a5e9d2056924dad7c708554f7c30c17f1cddca40d894d3f
+== 6. rb-0001: inconclusive read-back, appended. The action stays blocked ==
+  result=inconclusive reason=original_request_may_still_land
+  [OK] rb-0001 digest
+        sha256:2e2eafa4c11649e08f9bc06fed57292ba4622b8ab4f256e4307432918454e29d
+== 7. Verify the log ==
+entries: 5
+head:    sha256:10f2532afcd8a949cbe40a68bacd2a222213b7fb3cf43e1eb85845f1f97a1027
 note:    truncation NOT checked: no external head digest or length was supplied (RFC R1.3, AER-1 §13)
 RESULT:  confirmed
+  [OK] log head
+        sha256:10f2532afcd8a949cbe40a68bacd2a222213b7fb3cf43e1eb85845f1f97a1027
   with the head and length held elsewhere: confirmed
-== 6. Negative vectors: each must NOT confirm against the approved digest ==
+== 8. Negative vectors: each must NOT confirm against the approved digest ==
   [OK] amount changed to 1250.00: not confirmed, digest sha256:5ee5bdc98f4dcdb6...
   [OK] memo in NFD form (e + U+0301): not confirmed, digest sha256:775a78ebb3df72cd...
   [OK] same members in insertion order, compact (not JCS): not confirmed, digest sha256:cbce5e30154dc785...
-== 7. Tamper and truncation checks on copies of the log ==
+== 9. att-0003, a fresh approval: presented digest matches, the bytes about to send do not ==
+  outcome=refused reason=digest_mismatch consumed_at=None executor_calls=0
+  presented=sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa
+  observed =sha256:5ee5bdc98f4dcdb6cca936375754cf8826529e36c912ac1801170b2605039a81
+  [OK] att-0003 digest
+        sha256:329a8c7eb34ceb27847ee6c10ab5d76d0cddd640bd18fa0a1c900d457d4915be
+  refusal log: confirmed
+  same digests recorded as a success: not confirmed
+  An implementation that accepts this success because presented_digest matches the approval has not implemented R2.7.
+== 10. Tamper and truncation checks on copies of the log ==
   edited an error code in the middle: not confirmed
   dropped the last entry, no external head: confirmed  <- the chain alone cannot see this
   dropped the last entry, head and length held elsewhere: not confirmed

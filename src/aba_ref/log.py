@@ -30,7 +30,7 @@ try:  # POSIX advisory lock; absent on Windows
 except ImportError:  # pragma: no cover
     fcntl = None
 
-KINDS = ("approval", "attempt")
+KINDS = ("approval", "attempt", "readback")
 
 
 class LogError(Exception):
