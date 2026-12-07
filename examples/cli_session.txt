@@ -3,43 +3,96 @@ layout:  RFC8785-JCS;UTF-8;no-unicode-normalization;sha256
 bytes:   133
 digest:  sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa
 {"amount":"125.00","currency":"USD","memo":"invoice 2026-1207 café","recipient":"acct:example-payee-001","tool":"payments.transfer"}
+exit=0
 
 $ aba-ref issue --log log.jsonl --invocation invocation.json --approval-id appr-0001 --approver owner:alice@example.org --channel out-of-band-console --job job-7f3a --session sess-2210 --issued-at 2026-12-07T10:00:00Z --expires-at 2026-12-07T10:15:00Z --bound-fields tool,recipient,amount,currency,memo
 approval recorded: appr-0001
 invocation_digest: sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa
 record digest:     sha256:2fe88dafcb4b3a72ac93bf3b7db4a7b1efc1e1b327d5b009ec8b7b2e8144682b
-
-$ aba-ref attempt ... --simulate timeout --now 2026-12-07T10:02:11Z
-(stub executor: no real side effect happens in this reference)
-attempt:     att-0001  outcome: failed
-consumed_at: 2026-12-07T10:02:11Z
-error:       upstream_timeout
-record digest: sha256:79a23d052925c480433fe0910e4f3cf0f01483cba3718d03353225bb1d74a116
 exit=0
 
-$ aba-ref attempt ... --now 2026-12-07T10:03:40Z   (second use)
+$ aba-ref attempt --log log.jsonl --invocation invocation.json --approval-id appr-0001 --job job-7f3a --session sess-2210 --simulate schema-refusal --now 2026-12-07T10:01:50Z
 (stub executor: no real side effect happens in this reference)
-attempt:     att-0002  outcome: refused
+attempt:     att-0000  outcome: refused  dispatch: none
 consumed_at: None
-reason:      approval_already_consumed
-record digest: sha256:8c2421ec5bdffc22a1e4cb40855f6cf1863742b8a0646b8e35c46e90d8ca980e
+presented:   sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa
+reason:      schema_validation
+evidence:    platform_refused_before_send
+record digest: sha256:7093d0e94e2cd6f9fc575a21a813ee6cc5eb9e88bb01a7cb858175c91057d0ee
 exit=3
 
+$ aba-ref attempt --log log.jsonl --invocation invocation.json --approval-id appr-0001 --job job-7f3a --session sess-2210 --simulate timeout --now 2026-12-07T10:02:11Z
+(stub executor: no real side effect happens in this reference)
+attempt:     att-0001  outcome: unknown  dispatch: sent
+consumed_at: 2026-12-07T10:02:11Z
+presented:   sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa
+observed:    sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa
+error:       upstream_timeout
+record digest: sha256:0001ea48293a27ef4724879a19baf35073c768d06d3c6095ec7489ec04409894
+exit=0
+
+$ aba-ref attempt --log log.jsonl --invocation invocation.json --approval-id appr-0001 --job job-7f3a --session sess-2210 --now 2026-12-07T10:03:40Z
+(stub executor: no real side effect happens in this reference)
+attempt:     att-0002  outcome: refused  dispatch: none
+consumed_at: None
+presented:   sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa
+reason:      outcome_unknown
+evidence:    blocked_before_send
+record digest: sha256:0bc57fc7e91e7ee15a5e9d2056924dad7c708554f7c30c17f1cddca40d894d3f
+exit=3
+
+$ aba-ref readback --log log.jsonl --approval-id appr-0001 --attempt-id att-0001 --job job-7f3a --session sess-2210 --method idempotency-key-lookup --result inconclusive --reason original_request_may_still_land --recorded-at 2026-12-07T10:05:00Z
+readback: rb-0001  result: inconclusive
+record digest: sha256:2e2eafa4c11649e08f9bc06fed57292ba4622b8ab4f256e4307432918454e29d
+exit=0
+
 $ aba-ref head log.jsonl
-entries: 3
-head:    sha256:f27b8097a03c6696ab9d4cb98fd77852a9d9223f055f16927c205f2bf31fefe5
+entries: 5
+head:    sha256:10f2532afcd8a949cbe40a68bacd2a222213b7fb3cf43e1eb85845f1f97a1027
+exit=0
 
 $ aba-ref verify log.jsonl --invocation invocation.json --approval-id appr-0001
-entries: 3
-head:    sha256:f27b8097a03c6696ab9d4cb98fd77852a9d9223f055f16927c205f2bf31fefe5
+entries: 5
+head:    sha256:10f2532afcd8a949cbe40a68bacd2a222213b7fb3cf43e1eb85845f1f97a1027
 note:    truncation NOT checked: no external head digest or length was supplied (RFC R1.3, AER-1 §13)
 note:    invocation matches the approved digest (sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa)
 RESULT:  confirmed
 exit=0
 
-$ aba-ref verify log.jsonl --expect-length 4   (a longer log was expected)
-entries: 3
-head:    sha256:f27b8097a03c6696ab9d4cb98fd77852a9d9223f055f16927c205f2bf31fefe5
-FINDING: log has 3 entries, expected 4 (truncated or extended)
+$ aba-ref verify log.jsonl --expect-head sha256:10f2532afcd8a949cbe40a68bacd2a222213b7fb3cf43e1eb85845f1f97a1027 --expect-length 5
+entries: 5
+head:    sha256:10f2532afcd8a949cbe40a68bacd2a222213b7fb3cf43e1eb85845f1f97a1027
+RESULT:  confirmed
+exit=0
+
+$ aba-ref verify log.jsonl --expect-length 4
+entries: 5
+head:    sha256:10f2532afcd8a949cbe40a68bacd2a222213b7fb3cf43e1eb85845f1f97a1027
+FINDING: log has 5 entries, expected 4 (truncated or extended)
 RESULT:  not confirmed
 exit=1
+
+$ aba-ref issue --log att0003.jsonl --invocation invocation.json --approval-id appr-0001 --approver owner:alice@example.org --channel out-of-band-console --job job-7f3a --session sess-2210 --issued-at 2026-12-07T10:00:00Z --expires-at 2026-12-07T10:15:00Z --bound-fields tool,recipient,amount,currency,memo
+approval recorded: appr-0001
+invocation_digest: sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa
+record digest:     sha256:2fe88dafcb4b3a72ac93bf3b7db4a7b1efc1e1b327d5b009ec8b7b2e8144682b
+exit=0
+
+$ aba-ref attempt --log att0003.jsonl --invocation mismatch.json --approval-id appr-0001 --job job-7f3a --session sess-2210 --now 2026-12-07T10:01:20Z --attempt-id att-0003 --presented-digest sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa
+(stub executor: no real side effect happens in this reference)
+attempt:     att-0003  outcome: refused  dispatch: none
+consumed_at: None
+presented:   sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa
+observed:    sha256:5ee5bdc98f4dcdb6cca936375754cf8826529e36c912ac1801170b2605039a81
+reason:      digest_mismatch
+evidence:    dispatcher_refused_before_send
+record digest: sha256:329a8c7eb34ceb27847ee6c10ab5d76d0cddd640bd18fa0a1c900d457d4915be
+exit=3
+
+$ aba-ref verify att0003.jsonl
+entries: 2
+head:    sha256:b583e5a92753ef31a222b5f3772215308985c3a7cc415f6b7ab2614f18ffa94a
+note:    truncation NOT checked: no external head digest or length was supplied (RFC R1.3, AER-1 §13)
+RESULT:  confirmed
+exit=0
+
