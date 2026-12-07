@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aba-ref"
+version = "0.1.0"
+description = "Reference implementation of action-bound one-time approval (CoSAI WS4 #401 v2.1). Not a security proof."
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "Apache-2.0"}
+authors = [{name = "Sang Hyun Hwang (@nimadflow), Independent Researcher (South Korea)"}]
+dependencies = ["jcs>=0.3.0"]
+classifiers = [
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+]
+
+[project.scripts]
+aba-ref = "aba_ref.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

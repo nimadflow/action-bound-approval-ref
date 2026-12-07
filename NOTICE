@@ -1,0 +1,10 @@
+action-bound-approval-ref
+Copyright 2026 Sang Hyun Hwang (@nimadflow), Independent Researcher (South Korea)
+
+Licensed under the Apache License, Version 2.0.
+
+The worked example values come from the author's RFC proposal in CoSAI WS4
+(issue #401, v2.1). All values are synthetic.
+AER-1 (draft-zambo-aer1) is cited as an individual open proposal by its author,
+Brennan Zambo. This repository is not an AER-1 implementation and is not
+affiliated with or endorsed by him.

@@ -1,0 +1,66 @@
+test_duplicate_member_names_rejected_on_load (tests.test_canonicalize.Strictness.test_duplicate_member_names_rejected_on_load) ... ok
+test_floats_rejected (tests.test_canonicalize.Strictness.test_floats_rejected) ... ok
+test_members_are_sorted_and_compact (tests.test_canonicalize.Strictness.test_members_are_sorted_and_compact) ... ok
+test_non_finite_numbers_rejected_on_load (tests.test_canonicalize.Strictness.test_non_finite_numbers_rejected_on_load) ... ok
+test_non_string_keys_rejected (tests.test_canonicalize.Strictness.test_non_string_keys_rejected) ... ok
+test_unsafe_integers_rejected (tests.test_canonicalize.Strictness.test_unsafe_integers_rejected) ... ok
+test_every_vector_in_the_local_file_passes (tests.test_corpus_unicode.AdapterOnLocalCorpusFile.test_every_vector_in_the_local_file_passes) ... skipped 'set AER1_UNICODE_VECTORS to a local unicode-vectors.json'
+test_a_verifier_that_normalized_would_fail_the_mismatch_vector (tests.test_corpus_unicode.AdapterOnSyntheticFixture.test_a_verifier_that_normalized_would_fail_the_mismatch_vector) ... ok
+test_base64_and_hex_must_agree (tests.test_corpus_unicode.AdapterOnSyntheticFixture.test_base64_and_hex_must_agree) ... ok
+test_match_and_mismatch_semantics_without_normalization (tests.test_corpus_unicode.AdapterOnSyntheticFixture.test_match_and_mismatch_semantics_without_normalization) ... ok
+test_unknown_shape_is_unsupported_not_pass (tests.test_corpus_unicode.AdapterOnSyntheticFixture.test_unknown_shape_is_unsupported_not_pass) ... ok
+test_issue_attempt_verify_digest (tests.test_lifecycle.CliEndToEnd.test_issue_attempt_verify_digest) ... ok
+test_verify_with_a_different_invocation_is_not_confirmed (tests.test_lifecycle.CliEndToEnd.test_verify_with_a_different_invocation_is_not_confirmed) ... ok
+test_consumption_is_written_before_the_executor_runs (tests.test_lifecycle.Consumption.test_consumption_is_written_before_the_executor_runs) ... ok
+test_every_attempt_leaves_a_record (tests.test_lifecycle.Consumption.test_every_attempt_leaves_a_record) ... ok
+test_expired_is_refused_with_consumed_at_null_boundary_is_exclusive (tests.test_lifecycle.Consumption.test_expired_is_refused_with_consumed_at_null_boundary_is_exclusive) ... ok
+test_interrupt_is_recorded_then_reraised (tests.test_lifecycle.Consumption.test_interrupt_is_recorded_then_reraised) ... ok
+test_success_also_consumes_second_use_is_refused (tests.test_lifecycle.Consumption.test_success_also_consumes_second_use_is_refused) ... ok
+test_uncanonicalizable_invocation_is_still_recorded (tests.test_lifecycle.Consumption.test_uncanonicalizable_invocation_is_still_recorded) ... ok
+test_unexpected_executor_exception_is_recorded_as_failed_and_spends (tests.test_lifecycle.Consumption.test_unexpected_executor_exception_is_recorded_as_failed_and_spends) ... ok
+test_unknown_approval_is_refused_and_recorded (tests.test_lifecycle.Consumption.test_unknown_approval_is_refused_and_recorded) ... ok
+test_wrong_digest_in_right_context_spends_the_approval (tests.test_lifecycle.Consumption.test_wrong_digest_in_right_context_spends_the_approval) ... ok
+test_wrong_job_and_wrong_session_are_refused_and_do_not_consume (tests.test_lifecycle.Consumption.test_wrong_job_and_wrong_session_are_refused_and_do_not_consume) ... ok
+test_bad_timestamp_format_rejected (tests.test_lifecycle.IssueRules.test_bad_timestamp_format_rejected) ... ok
+test_bound_fields_must_cover_the_full_invocation (tests.test_lifecycle.IssueRules.test_bound_fields_must_cover_the_full_invocation) ... ok
+test_duplicate_approval_id_rejected (tests.test_lifecycle.IssueRules.test_duplicate_approval_id_rejected) ... ok
+test_expiry_must_follow_issue_time (tests.test_lifecycle.IssueRules.test_expiry_must_follow_issue_time) ... ok
+test_use_count_other_than_one_rejected (tests.test_lifecycle.IssueRules.test_use_count_other_than_one_rejected) ... ok
+test_a_broken_log_is_never_extended (tests.test_lifecycle.TamperEvidence.test_a_broken_log_is_never_extended) ... ok
+test_a_consistently_rehashed_entry_with_a_wrong_prev_link_is_detected (tests.test_lifecycle.TamperEvidence.test_a_consistently_rehashed_entry_with_a_wrong_prev_link_is_detected) ... ok
+test_deleting_a_middle_entry_is_detected (tests.test_lifecycle.TamperEvidence.test_deleting_a_middle_entry_is_detected) ... ok
+test_edit_inside_a_record_is_detected (tests.test_lifecycle.TamperEvidence.test_edit_inside_a_record_is_detected) ... ok
+test_edit_that_recomputes_record_digest_still_breaks_the_entry_digest (tests.test_lifecycle.TamperEvidence.test_edit_that_recomputes_record_digest_still_breaks_the_entry_digest) ... ok
+test_partial_last_line_is_an_error (tests.test_lifecycle.TamperEvidence.test_partial_last_line_is_an_error) ... ok
+test_reordering_is_detected (tests.test_lifecycle.TamperEvidence.test_reordering_is_detected) ... ok
+test_tail_truncation_is_invisible_to_the_chain_alone_but_caught_with_an_anchor (tests.test_lifecycle.TamperEvidence.test_tail_truncation_is_invisible_to_the_chain_alone_but_caught_with_an_anchor) ... ok
+test_untouched_log_confirms_with_anchor (tests.test_lifecycle.TamperEvidence.test_untouched_log_confirms_with_anchor) ... ok
+test_attempt_ids_must_be_sequential (tests.test_lifecycle.VerifierRules.test_attempt_ids_must_be_sequential) ... ok
+test_refused_attempt_that_claims_consumption_is_flagged (tests.test_lifecycle.VerifierRules.test_refused_attempt_that_claims_consumption_is_flagged) ... ok
+test_refused_without_reason_member_is_flagged (tests.test_lifecycle.VerifierRules.test_refused_without_reason_member_is_flagged) ... ok
+test_second_consumption_of_one_approval_is_flagged (tests.test_lifecycle.VerifierRules.test_second_consumption_of_one_approval_is_flagged) ... ok
+test_subset_scope_is_not_supported (tests.test_lifecycle.VerifierRules.test_subset_scope_is_not_supported) ... ok
+test_success_after_expiry_is_flagged (tests.test_lifecycle.VerifierRules.test_success_after_expiry_is_flagged) ... ok
+test_success_in_wrong_job_is_flagged (tests.test_lifecycle.VerifierRules.test_success_in_wrong_job_is_flagged) ... ok
+test_success_with_wrong_digest_is_flagged (tests.test_lifecycle.VerifierRules.test_success_with_wrong_digest_is_flagged) ... ok
+test_unpublished_layout_is_not_confirmed (tests.test_lifecycle.VerifierRules.test_unpublished_layout_is_not_confirmed) ... ok
+test_attempt_1_consumes_and_fails_attempt_2_is_refused_with_consumed_at_null (tests.test_lifecycle.WorkedExampleFlow.test_attempt_1_consumes_and_fails_attempt_2_is_refused_with_consumed_at_null) ... ok
+test_flow_reproduces_the_published_records_and_digests (tests.test_lifecycle.WorkedExampleFlow.test_flow_reproduces_the_published_records_and_digests) ... ok
+test_log_is_chained_without_altering_records (tests.test_lifecycle.WorkedExampleFlow.test_log_is_chained_without_altering_records) ... ok
+test_verifier_confirms_and_reports_truncation_not_checked (tests.test_lifecycle.WorkedExampleFlow.test_verifier_confirms_and_reports_truncation_not_checked) ... ok
+test_5_amount_changed (tests.test_rfc_vectors.NegativeVectors.test_5_amount_changed) ... ok
+test_6_memo_in_nfd (tests.test_rfc_vectors.NegativeVectors.test_6_memo_in_nfd) ... ok
+test_7_insertion_order_compact_is_not_jcs (tests.test_rfc_vectors.NegativeVectors.test_7_insertion_order_compact_is_not_jcs) ... ok
+test_7b_same_object_in_published_layout_does_confirm (tests.test_rfc_vectors.NegativeVectors.test_7b_same_object_in_published_layout_does_confirm) ... ok
+test_negatives_all_differ_from_invocation_and_from_each_other (tests.test_rfc_vectors.NegativeVectors.test_negatives_all_differ_from_invocation_and_from_each_other) ... ok
+test_no_unicode_normalization_anywhere (tests.test_rfc_vectors.NegativeVectors.test_no_unicode_normalization_anywhere) ... ok
+test_1_invocation_digest (tests.test_rfc_vectors.PositiveVectors.test_1_invocation_digest) ... ok
+test_1b_invocation_canonical_bytes_are_the_published_133_bytes (tests.test_rfc_vectors.PositiveVectors.test_1b_invocation_canonical_bytes_are_the_published_133_bytes) ... ok
+test_2_approval_record_digest (tests.test_rfc_vectors.PositiveVectors.test_2_approval_record_digest) ... ok
+test_3_attempt_1_digest (tests.test_rfc_vectors.PositiveVectors.test_3_attempt_1_digest) ... ok
+test_4_attempt_2_digest_with_consumed_at_null (tests.test_rfc_vectors.PositiveVectors.test_4_attempt_2_digest_with_consumed_at_null) ... ok
+
+----------------------------------------------------------------------
+Ran 61 tests in 0.097s
+
+OK (skipped=1)

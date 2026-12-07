@@ -1,0 +1,32 @@
+== 1. Canonicalize the invocation (RFC 8785 JCS, UTF-8, no normalization) ==
+  canonical bytes: 133 (RFC says 133)
+  [OK] invocation_digest
+        sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa
+== 2. Issue the approval (bound to job, session, approver, expiry, one use) ==
+  [OK] approval record digest
+        sha256:2fe88dafcb4b3a72ac93bf3b7db4a7b1efc1e1b327d5b009ec8b7b2e8144682b
+== 3. Attempt 1: live, consumes the approval, tool fails ==
+  outcome=failed consumed_at=2026-12-07T10:02:11Z error=upstream_timeout
+  [OK] attempt 1 digest
+        sha256:79a23d052925c480433fe0910e4f3cf0f01483cba3718d03353225bb1d74a116
+== 4. Attempt 2: approval already consumed, refused and still recorded ==
+  outcome=refused consumed_at=None reason=approval_already_consumed
+  [OK] attempt 2 digest
+        sha256:8c2421ec5bdffc22a1e4cb40855f6cf1863742b8a0646b8e35c46e90d8ca980e
+== 5. Verify the log ==
+entries: 3
+head:    sha256:f27b8097a03c6696ab9d4cb98fd77852a9d9223f055f16927c205f2bf31fefe5
+note:    truncation NOT checked: no external head digest or length was supplied (RFC R1.3, AER-1 §13)
+RESULT:  confirmed
+  with the head and length held elsewhere: confirmed
+== 6. Negative vectors: each must NOT confirm against the approved digest ==
+  [OK] amount changed to 1250.00: not confirmed, digest sha256:5ee5bdc98f4dcdb6...
+  [OK] memo in NFD form (e + U+0301): not confirmed, digest sha256:775a78ebb3df72cd...
+  [OK] same members in insertion order, compact (not JCS): not confirmed, digest sha256:cbce5e30154dc785...
+== 7. Tamper and truncation checks on copies of the log ==
+  edited an error code in the middle: not confirmed
+  dropped the last entry, no external head: confirmed  <- the chain alone cannot see this
+  dropped the last entry, head and length held elsewhere: not confirmed
+
+DEMO RESULT: all checks as expected
+Synthetic values only. Not a security proof.
