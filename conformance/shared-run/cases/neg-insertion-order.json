@@ -1,0 +1,31 @@
+{
+  "_note": "Expected verdicts are fixed inputs, copied from testdata/rfc401_v4_vectors.json and the CoSAI WS4 #401 v4 worked example. Do not regenerate them from a run.",
+  "case_id": "neg-insertion-order",
+  "order": 8,
+  "kind": "byte_negative",
+  "title": "same members in insertion order, compact (not JCS)",
+  "requirements": [
+    "R4.2"
+  ],
+  "source": {
+    "document": "CoSAI WS4 issue #401 RFC v4 worked example, negative vectors",
+    "vectors_file": "testdata/rfc401_v4_vectors.json",
+    "negative_index": 2,
+    "canonical_key": "negative_insertion_order",
+    "digest_key": "negative_insertion_order",
+    "note": "The committed input is the raw UTF-8 string, not its JCS form."
+  },
+  "inputs": {
+    "form": "raw_utf8",
+    "approved_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+    "bytes_utf8": "{\"tool\":\"payments.transfer\",\"recipient\":\"acct:example-payee-001\",\"amount\":\"125.00\",\"currency\":\"USD\",\"memo\":\"invoice 2026-1207 caf\u00e9\"}",
+    "canonical_length": 133
+  },
+  "expected": {
+    "summary": "not confirmed against the approved invocation digest; 133 insertion-order bytes digest to sha256:cbce5e30154dc78534f46aa46637a0eab189172c0ee10f9fbb77d1b28ee3d5a1; those bytes are not JCS",
+    "verdict": "not_confirmed",
+    "confirms_approved_digest": false,
+    "digest": "sha256:cbce5e30154dc78534f46aa46637a0eab189172c0ee10f9fbb77d1b28ee3d5a1",
+    "jcs_of_same_members_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa"
+  }
+}

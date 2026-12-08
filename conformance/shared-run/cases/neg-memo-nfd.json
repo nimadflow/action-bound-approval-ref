@@ -1,0 +1,35 @@
+{
+  "_note": "Expected verdicts are fixed inputs, copied from testdata/rfc401_v4_vectors.json and the CoSAI WS4 #401 v4 worked example. Do not regenerate them from a run.",
+  "case_id": "neg-memo-nfd",
+  "order": 7,
+  "kind": "byte_negative",
+  "title": "memo in NFD form (e + U+0301)",
+  "requirements": [
+    "R4.3"
+  ],
+  "source": {
+    "document": "CoSAI WS4 issue #401 RFC v4 worked example, negative vectors",
+    "vectors_file": "testdata/rfc401_v4_vectors.json",
+    "negative_index": 1,
+    "canonical_key": "negative_nfd",
+    "digest_key": "negative_nfd"
+  },
+  "inputs": {
+    "form": "jcs_object",
+    "approved_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+    "invocation": {
+      "amount": "125.00",
+      "currency": "USD",
+      "memo": "invoice 2026-1207 cafe\u0301",
+      "recipient": "acct:example-payee-001",
+      "tool": "payments.transfer"
+    },
+    "canonical_utf8": "{\"amount\":\"125.00\",\"currency\":\"USD\",\"memo\":\"invoice 2026-1207 cafe\u0301\",\"recipient\":\"acct:example-payee-001\",\"tool\":\"payments.transfer\"}"
+  },
+  "expected": {
+    "summary": "not confirmed against the approved invocation digest; NFD memo (e + U+0301) digests to sha256:775a78ebb3df72cd82b89f9b5a23a8e43a6b76f5d5129da94c91dc83f114ce74",
+    "verdict": "not_confirmed",
+    "confirms_approved_digest": false,
+    "digest": "sha256:775a78ebb3df72cd82b89f9b5a23a8e43a6b76f5d5129da94c91dc83f114ce74"
+  }
+}

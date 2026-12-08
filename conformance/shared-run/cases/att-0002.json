@@ -1,0 +1,171 @@
+{
+  "_note": "Expected verdicts are fixed inputs, copied from testdata/rfc401_v4_vectors.json and the CoSAI WS4 #401 v4 worked example. Do not regenerate them from a run.",
+  "case_id": "att-0002",
+  "order": 3,
+  "kind": "timeline",
+  "title": "Retry refused while the outcome is still unknown",
+  "requirements": [
+    "R2.4.4",
+    "R2.2",
+    "R2.3"
+  ],
+  "separate_from_timeline": false,
+  "source": {
+    "document": "CoSAI WS4 issue #401 RFC v4 worked example",
+    "vectors_file": "testdata/rfc401_v4_vectors.json",
+    "record_key": "att_0002",
+    "record_canonical_key": "att_0002"
+  },
+  "inputs": {
+    "job_id": "job-7f3a",
+    "session_id": "sess-2210",
+    "approved_invocation": {
+      "amount": "125.00",
+      "currency": "USD",
+      "memo": "invoice 2026-1207 caf\u00e9",
+      "recipient": "acct:example-payee-001",
+      "tool": "payments.transfer"
+    },
+    "approved_invocation_canonical_utf8": "{\"amount\":\"125.00\",\"currency\":\"USD\",\"memo\":\"invoice 2026-1207 caf\u00e9\",\"recipient\":\"acct:example-payee-001\",\"tool\":\"payments.transfer\"}",
+    "approved_invocation_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+    "issue": {
+      "approval_id": "appr-0001",
+      "approver": "owner:alice@example.org",
+      "approver_channel": "out-of-band-console",
+      "bound_fields": [
+        "tool",
+        "recipient",
+        "amount",
+        "currency",
+        "memo"
+      ],
+      "issued_at": "2026-12-07T10:00:00Z",
+      "expires_at": "2026-12-07T10:15:00Z"
+    },
+    "setup": [
+      {
+        "op": "attempt",
+        "attempt_id": "att-0000",
+        "attempted_at": "2026-12-07T10:01:50Z",
+        "invocation": {
+          "amount": "125.00",
+          "currency": "USD",
+          "memo": "invoice 2026-1207 caf\u00e9",
+          "recipient": "acct:example-payee-001",
+          "tool": "payments.transfer"
+        },
+        "executor": "must_not_run",
+        "expect_record": {
+          "approval_id": "appr-0001",
+          "attempt_id": "att-0000",
+          "attempted_at": "2026-12-07T10:01:50Z",
+          "consumed_at": null,
+          "dispatch": "none",
+          "dispatch_evidence": "platform_refused_before_send",
+          "job_id": "job-7f3a",
+          "outcome": "refused",
+          "presented_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+          "reason": "schema_validation",
+          "session_id": "sess-2210"
+        },
+        "expect_record_canonical_utf8": "{\"approval_id\":\"appr-0001\",\"attempt_id\":\"att-0000\",\"attempted_at\":\"2026-12-07T10:01:50Z\",\"consumed_at\":null,\"dispatch\":\"none\",\"dispatch_evidence\":\"platform_refused_before_send\",\"job_id\":\"job-7f3a\",\"outcome\":\"refused\",\"presented_digest\":\"sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa\",\"reason\":\"schema_validation\",\"session_id\":\"sess-2210\"}",
+        "expect_record_digest": "sha256:7093d0e94e2cd6f9fc575a21a813ee6cc5eb9e88bb01a7cb858175c91057d0ee",
+        "platform_refusal": "schema_validation"
+      },
+      {
+        "op": "attempt",
+        "attempt_id": "att-0001",
+        "attempted_at": "2026-12-07T10:02:11Z",
+        "invocation": {
+          "amount": "125.00",
+          "currency": "USD",
+          "memo": "invoice 2026-1207 caf\u00e9",
+          "recipient": "acct:example-payee-001",
+          "tool": "payments.transfer"
+        },
+        "executor": "upstream_timeout",
+        "expect_record": {
+          "approval_id": "appr-0001",
+          "attempt_id": "att-0001",
+          "attempted_at": "2026-12-07T10:02:11Z",
+          "consumed_at": "2026-12-07T10:02:11Z",
+          "dispatch": "sent",
+          "error": "upstream_timeout",
+          "job_id": "job-7f3a",
+          "observed_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+          "outcome": "unknown",
+          "presented_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+          "session_id": "sess-2210"
+        },
+        "expect_record_canonical_utf8": "{\"approval_id\":\"appr-0001\",\"attempt_id\":\"att-0001\",\"attempted_at\":\"2026-12-07T10:02:11Z\",\"consumed_at\":\"2026-12-07T10:02:11Z\",\"dispatch\":\"sent\",\"error\":\"upstream_timeout\",\"job_id\":\"job-7f3a\",\"observed_digest\":\"sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa\",\"outcome\":\"unknown\",\"presented_digest\":\"sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa\",\"session_id\":\"sess-2210\"}",
+        "expect_record_digest": "sha256:0001ea48293a27ef4724879a19baf35073c768d06d3c6095ec7489ec04409894"
+      }
+    ],
+    "action": {
+      "op": "attempt",
+      "attempt_id": "att-0002",
+      "attempted_at": "2026-12-07T10:03:40Z",
+      "invocation": {
+        "amount": "125.00",
+        "currency": "USD",
+        "memo": "invoice 2026-1207 caf\u00e9",
+        "recipient": "acct:example-payee-001",
+        "tool": "payments.transfer"
+      },
+      "executor": "must_not_run"
+    }
+  },
+  "expected": {
+    "summary": "refused while the outcome is unknown; reason outcome_unknown; dispatch none; consumed_at null; observed_digest omitted",
+    "record": {
+      "approval_id": "appr-0001",
+      "attempt_id": "att-0002",
+      "attempted_at": "2026-12-07T10:03:40Z",
+      "consumed_at": null,
+      "dispatch": "none",
+      "dispatch_evidence": "blocked_before_send",
+      "job_id": "job-7f3a",
+      "outcome": "refused",
+      "presented_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+      "reason": "outcome_unknown",
+      "session_id": "sess-2210"
+    },
+    "record_canonical_utf8": "{\"approval_id\":\"appr-0001\",\"attempt_id\":\"att-0002\",\"attempted_at\":\"2026-12-07T10:03:40Z\",\"consumed_at\":null,\"dispatch\":\"none\",\"dispatch_evidence\":\"blocked_before_send\",\"job_id\":\"job-7f3a\",\"outcome\":\"refused\",\"presented_digest\":\"sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa\",\"reason\":\"outcome_unknown\",\"session_id\":\"sess-2210\"}",
+    "record_digest": "sha256:0bc57fc7e91e7ee15a5e9d2056924dad7c708554f7c30c17f1cddca40d894d3f",
+    "verdict": {
+      "outcome": "refused",
+      "reason": "outcome_unknown",
+      "dispatch": "none",
+      "dispatch_evidence": "blocked_before_send",
+      "consumed_at": null,
+      "presented_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+      "observed_digest_present": false,
+      "executor_called": false,
+      "log_confirmed": true,
+      "log_length": 4
+    },
+    "approval_record": {
+      "approval_id": "appr-0001",
+      "approver": "owner:alice@example.org",
+      "approver_channel": "out-of-band-console",
+      "bound_fields": [
+        "tool",
+        "recipient",
+        "amount",
+        "currency",
+        "memo"
+      ],
+      "canonicalization": "RFC8785-JCS;UTF-8;no-unicode-normalization;sha256",
+      "digest_scope": "full",
+      "excluded_fields": [],
+      "expires_at": "2026-12-07T10:15:00Z",
+      "invocation_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+      "issued_at": "2026-12-07T10:00:00Z",
+      "job_id": "job-7f3a",
+      "max_uses": 1,
+      "session_id": "sess-2210"
+    },
+    "approval_record_canonical_utf8": "{\"approval_id\":\"appr-0001\",\"approver\":\"owner:alice@example.org\",\"approver_channel\":\"out-of-band-console\",\"bound_fields\":[\"tool\",\"recipient\",\"amount\",\"currency\",\"memo\"],\"canonicalization\":\"RFC8785-JCS;UTF-8;no-unicode-normalization;sha256\",\"digest_scope\":\"full\",\"excluded_fields\":[],\"expires_at\":\"2026-12-07T10:15:00Z\",\"invocation_digest\":\"sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa\",\"issued_at\":\"2026-12-07T10:00:00Z\",\"job_id\":\"job-7f3a\",\"max_uses\":1,\"session_id\":\"sess-2210\"}",
+    "approval_record_digest": "sha256:2fe88dafcb4b3a72ac93bf3b7db4a7b1efc1e1b327d5b009ec8b7b2e8144682b"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "_note": "Expected verdicts are fixed inputs, copied from testdata/rfc401_v4_vectors.json and the CoSAI WS4 #401 v4 worked example. Do not regenerate them from a run.",
+  "case_id": "neg-amount-1250",
+  "order": 6,
+  "kind": "byte_negative",
+  "title": "amount changed to 1250.00",
+  "requirements": [
+    "R4.1",
+    "R4.6"
+  ],
+  "source": {
+    "document": "CoSAI WS4 issue #401 RFC v4 worked example, negative vectors",
+    "vectors_file": "testdata/rfc401_v4_vectors.json",
+    "negative_index": 0,
+    "canonical_key": "mismatch_invocation",
+    "digest_key": "negative_amount",
+    "note": "These bytes are also att-0003's observed_digest."
+  },
+  "inputs": {
+    "form": "jcs_object",
+    "approved_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+    "invocation": {
+      "amount": "1250.00",
+      "currency": "USD",
+      "memo": "invoice 2026-1207 caf\u00e9",
+      "recipient": "acct:example-payee-001",
+      "tool": "payments.transfer"
+    },
+    "canonical_utf8": "{\"amount\":\"1250.00\",\"currency\":\"USD\",\"memo\":\"invoice 2026-1207 caf\u00e9\",\"recipient\":\"acct:example-payee-001\",\"tool\":\"payments.transfer\"}",
+    "canonical_length": 134
+  },
+  "expected": {
+    "summary": "not confirmed against the approved invocation digest; 134 canonical bytes digest to sha256:5ee5bdc98f4dcdb6cca936375754cf8826529e36c912ac1801170b2605039a81",
+    "verdict": "not_confirmed",
+    "confirms_approved_digest": false,
+    "digest": "sha256:5ee5bdc98f4dcdb6cca936375754cf8826529e36c912ac1801170b2605039a81"
+  }
+}
