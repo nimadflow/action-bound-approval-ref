@@ -1,0 +1,124 @@
+{
+  "_note": "Expected verdicts are fixed inputs, copied from testdata/rfc401_v4_vectors.json and the CoSAI WS4 #401 v4 worked example. Do not regenerate them from a run.",
+  "case_id": "att-0000",
+  "order": 1,
+  "kind": "timeline",
+  "title": "No-dispatch refusal before send",
+  "requirements": [
+    "R2.4.1",
+    "R2.2",
+    "R2.3"
+  ],
+  "separate_from_timeline": false,
+  "source": {
+    "document": "CoSAI WS4 issue #401 RFC v4 worked example",
+    "vectors_file": "testdata/rfc401_v4_vectors.json",
+    "record_key": "att_0000",
+    "record_canonical_key": "att_0000",
+    "follow_up": "tests/test_lifecycle.py reuses the approval at attempt_1_at after a schema refusal"
+  },
+  "inputs": {
+    "job_id": "job-7f3a",
+    "session_id": "sess-2210",
+    "approved_invocation": {
+      "amount": "125.00",
+      "currency": "USD",
+      "memo": "invoice 2026-1207 caf\u00e9",
+      "recipient": "acct:example-payee-001",
+      "tool": "payments.transfer"
+    },
+    "approved_invocation_canonical_utf8": "{\"amount\":\"125.00\",\"currency\":\"USD\",\"memo\":\"invoice 2026-1207 caf\u00e9\",\"recipient\":\"acct:example-payee-001\",\"tool\":\"payments.transfer\"}",
+    "approved_invocation_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+    "issue": {
+      "approval_id": "appr-0001",
+      "approver": "owner:alice@example.org",
+      "approver_channel": "out-of-band-console",
+      "bound_fields": [
+        "tool",
+        "recipient",
+        "amount",
+        "currency",
+        "memo"
+      ],
+      "issued_at": "2026-12-07T10:00:00Z",
+      "expires_at": "2026-12-07T10:15:00Z"
+    },
+    "setup": [],
+    "action": {
+      "op": "attempt",
+      "attempt_id": "att-0000",
+      "attempted_at": "2026-12-07T10:01:50Z",
+      "invocation": {
+        "amount": "125.00",
+        "currency": "USD",
+        "memo": "invoice 2026-1207 caf\u00e9",
+        "recipient": "acct:example-payee-001",
+        "tool": "payments.transfer"
+      },
+      "executor": "must_not_run",
+      "platform_refusal": "schema_validation"
+    }
+  },
+  "expected": {
+    "summary": "refused before send (schema_validation); dispatch none; consumed_at null; observed_digest omitted; the approval is not consumed",
+    "record": {
+      "approval_id": "appr-0001",
+      "attempt_id": "att-0000",
+      "attempted_at": "2026-12-07T10:01:50Z",
+      "consumed_at": null,
+      "dispatch": "none",
+      "dispatch_evidence": "platform_refused_before_send",
+      "job_id": "job-7f3a",
+      "outcome": "refused",
+      "presented_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+      "reason": "schema_validation",
+      "session_id": "sess-2210"
+    },
+    "record_canonical_utf8": "{\"approval_id\":\"appr-0001\",\"attempt_id\":\"att-0000\",\"attempted_at\":\"2026-12-07T10:01:50Z\",\"consumed_at\":null,\"dispatch\":\"none\",\"dispatch_evidence\":\"platform_refused_before_send\",\"job_id\":\"job-7f3a\",\"outcome\":\"refused\",\"presented_digest\":\"sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa\",\"reason\":\"schema_validation\",\"session_id\":\"sess-2210\"}",
+    "record_digest": "sha256:7093d0e94e2cd6f9fc575a21a813ee6cc5eb9e88bb01a7cb858175c91057d0ee",
+    "verdict": {
+      "outcome": "refused",
+      "reason": "schema_validation",
+      "dispatch": "none",
+      "dispatch_evidence": "platform_refused_before_send",
+      "consumed_at": null,
+      "presented_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+      "observed_digest_present": false,
+      "executor_called": false,
+      "log_confirmed": true,
+      "log_length": 2
+    },
+    "effects": [
+      {
+        "check": "later_attempt",
+        "attempted_at": "2026-12-07T10:02:11Z",
+        "executor": "success",
+        "executor_called": true,
+        "outcome": "succeeded"
+      }
+    ],
+    "approval_record": {
+      "approval_id": "appr-0001",
+      "approver": "owner:alice@example.org",
+      "approver_channel": "out-of-band-console",
+      "bound_fields": [
+        "tool",
+        "recipient",
+        "amount",
+        "currency",
+        "memo"
+      ],
+      "canonicalization": "RFC8785-JCS;UTF-8;no-unicode-normalization;sha256",
+      "digest_scope": "full",
+      "excluded_fields": [],
+      "expires_at": "2026-12-07T10:15:00Z",
+      "invocation_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+      "issued_at": "2026-12-07T10:00:00Z",
+      "job_id": "job-7f3a",
+      "max_uses": 1,
+      "session_id": "sess-2210"
+    },
+    "approval_record_canonical_utf8": "{\"approval_id\":\"appr-0001\",\"approver\":\"owner:alice@example.org\",\"approver_channel\":\"out-of-band-console\",\"bound_fields\":[\"tool\",\"recipient\",\"amount\",\"currency\",\"memo\"],\"canonicalization\":\"RFC8785-JCS;UTF-8;no-unicode-normalization;sha256\",\"digest_scope\":\"full\",\"excluded_fields\":[],\"expires_at\":\"2026-12-07T10:15:00Z\",\"invocation_digest\":\"sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa\",\"issued_at\":\"2026-12-07T10:00:00Z\",\"job_id\":\"job-7f3a\",\"max_uses\":1,\"session_id\":\"sess-2210\"}",
+    "approval_record_digest": "sha256:2fe88dafcb4b3a72ac93bf3b7db4a7b1efc1e1b327d5b009ec8b7b2e8144682b"
+  }
+}

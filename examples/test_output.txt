@@ -87,8 +87,18 @@ test_same_object_in_published_layout_does_confirm (tests.test_rfc_vectors.Negati
 test_invocation_and_mismatch_lengths (tests.test_rfc_vectors.PublishedBytes.test_invocation_and_mismatch_lengths) ... ok
 test_jcs_reproduces_the_published_canonical_bytes (tests.test_rfc_vectors.PublishedBytes.test_jcs_reproduces_the_published_canonical_bytes) ... ok
 test_standard_library_sha256_matches_every_published_digest (tests.test_rfc_vectors.PublishedBytes.test_standard_library_sha256_matches_every_published_digest) ... ok
+test_every_case_matches_its_expected_verdict (tests.test_shared_run.SharedRunCases.test_every_case_matches_its_expected_verdict) ... ok
+test_every_value_is_taken_from_the_vectors_file (tests.test_shared_run.SharedRunCases.test_every_value_is_taken_from_the_vectors_file) ... ok
+test_jcs_0_3_0_reproduces_the_published_bytes (tests.test_shared_run.SharedRunCases.test_jcs_0_3_0_reproduces_the_published_bytes) ... ok
+test_main_writes_a_table_without_replacing_the_expected_verdicts (tests.test_shared_run.SharedRunCases.test_main_writes_a_table_without_replacing_the_expected_verdicts) ... ok
+test_readme_publishes_the_expected_results_and_the_scope (tests.test_shared_run.SharedRunCases.test_readme_publishes_the_expected_results_and_the_scope) ... ok
+test_renderer_copies_published_summaries_and_records_a_mismatch_as_found (tests.test_shared_run.SharedRunCases.test_renderer_copies_published_summaries_and_records_a_mismatch_as_found) ... ok
+test_results_table_lists_every_case_and_leaves_amep_pending (tests.test_shared_run.SharedRunCases.test_results_table_lists_every_case_and_leaves_amep_pending) ... ok
+test_rfc8785_0_1_4_reproduces_the_published_bytes (tests.test_shared_run.SharedRunCases.test_rfc8785_0_1_4_reproduces_the_published_bytes) ... ok
+test_stdlib_sha256_of_the_published_canonical_text (tests.test_shared_run.SharedRunCases.test_stdlib_sha256_of_the_published_canonical_text) ... ok
+test_the_case_set_is_the_worked_example_and_the_three_negatives (tests.test_shared_run.SharedRunCases.test_the_case_set_is_the_worked_example_and_the_three_negatives) ... ok
 
 ----------------------------------------------------------------------
-Ran 89 tests in 0.224s
+Ran 99 tests in 0.186s
 
 OK (skipped=1)

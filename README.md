@@ -24,8 +24,9 @@ python3 -m venv .venv
 .venv/bin/pip install jcs
 export PYTHONPATH=src            # or: .venv/bin/pip install -e .
 
-.venv/bin/python -m unittest -v          # v4 digests, att-0003, lifecycle, dispatch rules
+.venv/bin/python -m unittest -v          # v4 digests, att-0003, lifecycle, dispatch rules, shared-run cases
 .venv/bin/python -m aba_ref demo         # the worked example end to end
+PYTHONPATH=src .venv/bin/python conformance/shared-run/run_reference.py
 ```
 
 Captured output from a real run is in [`examples/`](examples/).
@@ -75,6 +76,12 @@ att-0000, att-0002, and rb-0001 are the v3 records. v4 left their bytes alone. a
 The lifecycle tests drive `issue_approval`, `attempt`, and `read_back` with the example's ids and timestamps and require the records to be identical to the published ones. att-0003 is produced the same way on a fresh copy of the approval, with `attempt_id` set to `att-0003`.
 
 A success record that carries the approved value only in `presented_digest`, with `observed_digest` missing or equal to the `"1250.00"` digest, does not verify. An implementation that accepts that record has not implemented R2.7.
+
+## Shared run with AMEP
+
+[`conformance/shared-run/`](conformance/shared-run/) publishes the v4 worked-example cases (att-0000, att-0001, att-0002, att-0003, rb-0001) and the three byte-level negatives, with the expected verdicts fixed in the case files before either side runs. `run_reference.py` runs this reference against those files and fills the reference column of `RESULTS.md`. AMEP's two verifiers (conformance v0.3.21) run the same cases mapped to signed packets; that column stays pending until a commit is reported. Divergences are listed as found.
+
+The scope of this tree does not change for that table. R2.7.5 is a label only, and there are no keys in this repository. R3.4, R4.4, and R5 are not implemented.
 
 ## How the log works
 
@@ -193,8 +200,9 @@ src/aba_ref/
   verify.py         verifier
   corpus.py         optional AER-1 unicode-vectors adapter
   cli.py, __main__.py
-tests/              unittest; RFC vectors, canonicalization, lifecycle, dispatch rules, corpus adapter
+tests/              unittest; RFC vectors, canonicalization, lifecycle, dispatch rules, shared-run cases, corpus adapter
 testdata/rfc401_v4_vectors.json
+conformance/shared-run/   published cases, the reference runner, and RESULTS.md
 examples/           captured demo and test output
 ```
 
