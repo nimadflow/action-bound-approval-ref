@@ -25,7 +25,8 @@ CASE_ORDER = (
     "neg-amount-1250", "neg-memo-nfd", "neg-insertion-order",
 )
 NOT_EXERCISED_HERE = {"R3.4", "R4.4", "R5", "R5.1", "R5.2"}
-NEEDS_RERUN = {"att-0000", "rb-0001"}
+AMEP_V5_COMMIT = "5c7d795ad25bff779d4ea77dc249d61158a66c1f"
+AMEP_MATCH_RE = re.compile(r"^match at `([0-9a-f]{40})`")
 
 
 def _load_runner():
@@ -181,24 +182,33 @@ class SharedRunCases(unittest.TestCase):
         for case in self.cases():
             self.assertIn(case["case_id"], text)
             self.assertIn(case["expected"]["summary"], text)
-        for phrase in ("R2.7.5", "R3.4", "R4.4", "R5", "label", "pending"):
+        for phrase in ("R2.7.5", "R3.4", "R4.4", "R5", "label", "5c7d795"):
             self.assertIn(phrase, text)
+        self.assertIn("cosai-401-shared-run-2", text)
 
-    def test_results_table_lists_every_case_and_marks_changed_amep_cells(self):
+    def _amep_cells(self, text):
+        cells_by_case = {}
+        for line in text.splitlines():
+            if line.startswith("| `"):
+                cells = RUN._split_row(line)
+                cells_by_case[cells[0].strip("`")] = cells[-1]
+        return cells_by_case
+
+    def test_results_table_lists_every_case_with_an_amep_match_at_the_v5_commit(self):
         text = RESULTS.read_text(encoding="utf-8")
         self.assertIn("## Divergences", text)
         self.assertIn("## Who ran what", text)
-        self.assertIn("needs rerun", text)
         for case in self.cases():
             self.assertIn(f"`{case['case_id']}`", text)
             self.assertIn(case["expected"]["summary"], text)
-        for line in text.splitlines():
-            if line.startswith("| `"):
-                cells = [part.strip() for part in line.strip().strip("|").split("|")]
-                case_id = cells[0].strip("`")
-                self.assertIn(case_id, CASE_ORDER)
-                expected = "needs rerun" if case_id in NEEDS_RERUN else "pending"
-                self.assertEqual(cells[-1], expected, line)
+        amep = self._amep_cells(text)
+        self.assertEqual(sorted(amep), sorted(CASE_ORDER))
+        for case_id, cell in amep.items():
+            found = AMEP_MATCH_RE.match(cell)
+            self.assertIsNotNone(found, f"{case_id}: AMEP cell is not a match: {cell}")
+            self.assertEqual(found.group(1), AMEP_V5_COMMIT, case_id)
+            self.assertNotIn("needs rerun", cell, case_id)
+            self.assertNotIn("pending", cell, case_id)
 
     def test_renderer_copies_published_summaries_and_records_a_mismatch_as_found(self):
         found = {case["case_id"]: [] for case in self.cases()}
@@ -208,14 +218,22 @@ class SharedRunCases(unittest.TestCase):
             self.assertIn(case["expected"]["summary"], text)
             self.assertIn(f"match at `{sha}`", text)
         self.assertIn("None found in this reference run.", text)
-        self.assertIn("| pending |", text)
+        self._assert_fresh_amep_cells(text)
         bad = dict(found)
         bad["att-0003"] = ["observed digest differed"]
         text = RUN.render_results(self.cases(), bad, "b" * 40, False, "2026-12-08T00:00:00Z")
         self.assertIn("observed digest differed", text)
         self.assertIn("mismatch at `" + ("b" * 40) + "`", text)
         self.assertNotIn("None found in this reference run.", text)
-        self.assertIn("| pending |", text)
+        self._assert_fresh_amep_cells(text)
+
+    def _assert_fresh_amep_cells(self, text):
+        """With no RESULTS.md to copy from, each AMEP cell is the case file's amep_column, else pending."""
+        by_id = {case["case_id"]: case for case in self.cases()}
+        amep = self._amep_cells(text)
+        self.assertEqual(sorted(amep), sorted(CASE_ORDER))
+        for case_id, cell in amep.items():
+            self.assertEqual(cell, by_id[case_id].get("amep_column", "pending"), case_id)
 
     def test_main_writes_a_table_without_replacing_the_expected_verdicts(self):
         import tempfile
@@ -225,12 +243,38 @@ class SharedRunCases(unittest.TestCase):
             text = dest.read_text(encoding="utf-8")
         for case in self.cases():
             self.assertIn(case["expected"]["summary"], text)
-        for line in text.splitlines():
-            if line.startswith("| `"):
-                cells = [part.strip() for part in line.strip().strip("|").split("|")]
-                case_id = cells[0].strip("`")
-                expected = "needs rerun" if case_id in NEEDS_RERUN else "pending"
-                self.assertEqual(cells[-1], expected)
+        self._assert_fresh_amep_cells(text)
+
+    def _amep_content(self, text):
+        preserved = {"cells": self._amep_cells(text), "who": None, "divergences": None}
+        lines = text.split("\n")
+        for index, line in enumerate(lines):
+            if line.startswith("| AMEP |"):
+                preserved["who"] = line
+            if line.strip() == "## Divergences":
+                preserved["divergences"] = "\n".join(lines[index + 1:]).strip("\n")
+                break
+        return preserved
+
+    def test_rerunning_the_runner_keeps_the_amep_content_of_results(self):
+        import shutil
+        import tempfile
+        before = RESULTS.read_text(encoding="utf-8")
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "RESULTS.md"
+            shutil.copyfile(RESULTS, dest)
+            self.assertEqual(RUN.main(["--results", str(dest)]), 0)
+            after = dest.read_text(encoding="utf-8")
+        kept_before = self._amep_content(before)
+        kept_after = self._amep_content(after)
+        self.assertEqual(len(kept_before["cells"]), len(CASE_ORDER))
+        self.assertIsNotNone(kept_before["who"])
+        self.assertIn("**AMEP (v5 cases):**", kept_before["divergences"])
+        self.assertEqual(kept_after["cells"], kept_before["cells"])
+        self.assertEqual(kept_after["who"], kept_before["who"])
+        self.assertEqual(kept_after["divergences"], kept_before["divergences"])
+        self.assertNotIn("| pending |", after)
+        self.assertNotIn("needs rerun", after)
 
 
 if __name__ == "__main__":

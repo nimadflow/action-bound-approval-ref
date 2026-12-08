@@ -2,7 +2,10 @@
 """Run this reference against the shared-run cases and fill the reference column.
 
 Expected verdicts are read from the case files. This script does not compute
-them and does not change them. The AMEP column is left pending.
+them and does not change them. When RESULTS.md already exists, the AMEP column
+cells, the AMEP row of "Who ran what", and the Divergences section are copied
+from it unchanged. Only the reference column and the reference row are
+regenerated.
 """
 
 from __future__ import annotations
@@ -397,8 +400,72 @@ def library_note() -> str:
     return f"jcs {jcs_version} on the digest path. {rfc_note}."
 
 
+CASE_TABLE_HEADER = "| Case | Requirements | Expected verdict | Reference (`aba-ref`) | AMEP (two verifiers) |"
+WHO_TABLE_HEADER = "| Side | What ran | Commit | Libraries | Result |"
+DIVERGENCES_HEADING = "## Divergences"
+
+
+def _split_row(line: str) -> list[str]:
+    """Cells of a markdown table row, split on pipes that are not escaped."""
+    body = line.strip()
+    if body.startswith("|"):
+        body = body[1:]
+    if body.endswith("|") and not body.endswith("\\|"):
+        body = body[:-1]
+    cells, current, i = [], [], 0
+    while i < len(body):
+        ch = body[i]
+        if ch == "\\" and i + 1 < len(body) and body[i + 1] == "|":
+            current.append("\\|")
+            i += 2
+            continue
+        if ch == "|":
+            cells.append("".join(current).strip())
+            current = []
+        else:
+            current.append(ch)
+        i += 1
+    cells.append("".join(current).strip())
+    return cells
+
+
+def read_existing_amep(path: Path) -> dict:
+    """AMEP content already in a RESULTS.md, to be carried over unchanged.
+
+    Returns a dict with:
+      amep_cells: case id -> AMEP cell text of the case table
+      amep_who_row: the "| AMEP | ... |" row of "Who ran what", or None
+      divergences: the lines of the Divergences section after its heading, or None
+    """
+    preserved = {"amep_cells": {}, "amep_who_row": None, "divergences": None}
+    if not path.exists():
+        return preserved
+    lines = path.read_text(encoding="utf-8").split("\n")
+    section = None
+    for index, line in enumerate(lines):
+        stripped = line.strip()
+        if stripped == CASE_TABLE_HEADER:
+            section = "cases"
+            continue
+        if stripped == WHO_TABLE_HEADER:
+            section = "who"
+            continue
+        if stripped == DIVERGENCES_HEADING:
+            preserved["divergences"] = lines[index + 1:]
+            break
+        if not stripped.startswith("|") or set(stripped) <= set("|-: "):
+            continue
+        cells = _split_row(line)
+        if section == "cases" and len(cells) == 5 and cells[0].startswith("`"):
+            preserved["amep_cells"][cells[0].strip("`")] = cells[-1]
+        elif section == "who" and cells[0] == "AMEP":
+            preserved["amep_who_row"] = line
+    return preserved
+
+
 def render_results(cases: list[dict], findings_by_id: dict[str, list[str]], sha: str, dirty: bool,
-                   ran_at: str) -> str:
+                   ran_at: str, preserved: dict | None = None) -> str:
+    preserved = preserved or {"amep_cells": {}, "amep_who_row": None, "divergences": None}
     lines = [
         "# Shared run results",
         "",
@@ -419,7 +486,7 @@ def render_results(cases: list[dict], findings_by_id: dict[str, list[str]], sha:
         reference = f"{state} at `{sha}`{suffix}"
         requirements = ", ".join(case["requirements"])
         summary = case["expected"]["summary"].replace("|", "\\|")
-        amep = case.get("amep_column", "pending")
+        amep = preserved["amep_cells"].get(case["case_id"], case.get("amep_column", "pending"))
         lines.append(
             f"| `{case['case_id']}` | {requirements} | {summary} | {reference} | {amep} |"
         )
@@ -434,12 +501,31 @@ def render_results(cases: list[dict], findings_by_id: dict[str, list[str]], sha:
         f"| Reference | `aba-ref` {__version__}, `conformance/shared-run/run_reference.py` | `{sha}`"
         f"{' (dirty worktree)' if dirty else ''} | {library_note()} | "
         f"{'mismatch' if mismatches else 'match'} |",
-        "| AMEP | both verifiers, conformance v0.3.21, the same cases mapped to signed packets "
-        "([amep#120](https://github.com/stafordtituss/amep/pull/120)) | pending | pending | pending |",
+        preserved["amep_who_row"] or (
+            "| AMEP | both verifiers, conformance v0.3.21, the same cases mapped to signed packets "
+            "([amep#120](https://github.com/stafordtituss/amep/pull/120)) | pending | pending | pending |"
+        ),
         "",
-        "## Divergences",
-        "",
+        DIVERGENCES_HEADING,
     ])
+    if preserved["divergences"] is not None:
+        # The Divergences notes belong to both sides. Keep them as they are.
+        kept = list(preserved["divergences"])
+        while kept and kept[0] == "":
+            kept.pop(0)
+        while kept and kept[-1] == "":
+            kept.pop()
+        if mismatches:
+            kept.append("")
+            kept.append(f"**Reference run at `{sha}`: mismatches against the published verdicts.**")
+            for case_id, findings in mismatches:
+                for item in findings:
+                    kept.append(f"- `{case_id}`: {item}")
+        lines.append("")
+        lines.extend(kept)
+        lines.append("")
+        return "\n".join(lines)
+    lines.append("")
     if mismatches:
         for case_id, findings in mismatches:
             for item in findings:
@@ -453,11 +539,14 @@ def render_results(cases: list[dict], findings_by_id: dict[str, list[str]], sha:
         lines.append("None found in this reference run.")
         lines.append("")
         lines.append(
-            "The reference matched every published verdict. att-0000 and rb-0001 are marked "
-            "`needs rerun` because v5 changed their expected values from the v4 shared run "
+            "The reference matched every published verdict. v5 changed the expected values of "
+            "att-0000 and rb-0001 from the v4 shared run "
             "(reference commit `06808c754ef5377c6ecf7491cd636f8ed611d40b`): att-0000 is now the "
-            "dispatcher's refusal, and the five-entry head moved with it. The other cases' expected "
-            "verdicts are unchanged. Their AMEP column stays pending for Staford's own results PR. "
+            "dispatcher's refusal, and the five-entry head moved with it. Both sides reran att-0000 "
+            "and rb-0001 for v5, the reference at `af3d63b` and AMEP at `5c7d795`, and the AMEP "
+            "column was filled by Staford's "
+            "[PR #4](https://github.com/nimadflow/action-bound-approval-ref/pull/4). "
+            "The other cases' expected verdicts are unchanged. "
             "This table does not copy the v4 AMEP column."
         )
     lines.append("")
@@ -474,7 +563,8 @@ def main(argv: list[str] | None = None) -> int:
     sha, dirty = git_head()
     from datetime import datetime, timezone
     ran_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    text = render_results(cases, findings_by_id, sha, dirty, ran_at)
+    preserved = read_existing_amep(args.results)
+    text = render_results(cases, findings_by_id, sha, dirty, ran_at, preserved)
     args.results.write_text(text, encoding="utf-8")
     failed = [case_id for case_id, findings in findings_by_id.items() if findings]
     if failed:

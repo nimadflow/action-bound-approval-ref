@@ -2,7 +2,7 @@
 
 Cases and expected verdicts for the joint run proposed in [CoSAI WS4 #401, comment on the v4 text](https://github.com/cosai-oasis/ws4-secure-design-agentic-systems/issues/401#issuecomment-7500179863). AMEP's side of that proposal is conformance v0.3.21 ([stafordtituss/amep#120](https://github.com/stafordtituss/amep/pull/120)).
 
-The expected results below are fixed in [`cases/`](cases/). They were copied from `testdata/rfc401_v5_vectors.json` and the v5 worked example. Nothing in this directory recomputes a digest and then stores it as the expected value. `run_reference.py` runs this reference against those files and writes the reference column of [`RESULTS.md`](RESULTS.md). AMEP's two verifiers run the same cases mapped to signed packets. att-0000 and rb-0001 changed from the v4 shared run, so their AMEP column was `needs rerun`. Both sides have since rerun them for v5, the reference at `af3d63b` and AMEP at `5c7d795` (tag `cosai-401-shared-run-2`), and the AMEP column was filled by Staford's [PR #4](https://github.com/nimadflow/action-bound-approval-ref/pull/4). The other cases' expected verdicts are unchanged. No AMEP cell in `RESULTS.md` is `needs rerun` or `pending` any more.
+The expected results below are fixed in [`cases/`](cases/). They were copied from `testdata/rfc401_v5_vectors.json` and the v5 worked example. Nothing in this directory recomputes a digest and then stores it as the expected value. `run_reference.py` runs this reference against those files and writes the reference column of [`RESULTS.md`](RESULTS.md). AMEP's two verifiers run the same cases mapped to signed packets. v5 changed the expected values of att-0000 and rb-0001 from the v4 shared run. Both sides reran them for v5, the reference at `af3d63b` and AMEP at `5c7d795` (tag `cosai-401-shared-run-2`), and the AMEP column was filled by Staford's [PR #4](https://github.com/nimadflow/action-bound-approval-ref/pull/4). The other cases' expected verdicts are unchanged. Every AMEP cell in `RESULTS.md` now reads `match at` the AMEP commit.
 
 This is not a security proof. A matching row says the named implementation produced the published verdict for that case.
 
@@ -63,7 +63,7 @@ v4 att-0000 was `platform_refused_before_send` with no `observed_digest`, record
 
    The other cases are for AMEP to map the same way. Their packet verdicts belong in the AMEP column after a run, not in `cases/`.
 
-3. Results go in [`RESULTS.md`](RESULTS.md), one row per case: the published verdict, who ran it, and the commit. The reference column is the commit checked out when the runner last wrote the file. Re-running the runner refreshes that column. A later commit that only updates the table names the commit that contained the cases.
+3. Results go in [`RESULTS.md`](RESULTS.md), one row per case: the published verdict, who ran it, and the commit. The reference column is the commit checked out when the runner last wrote the file. Re-running the runner refreshes the reference column and the reference row, and copies the AMEP column, the AMEP row, and the Divergences notes from the existing file unchanged. A later commit that only updates the table names the commit that contained the cases.
 
 ## Divergences
 
