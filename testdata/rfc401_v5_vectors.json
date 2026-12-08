@@ -1,0 +1,227 @@
+{
+ "_note": "Synthetic values for the CoSAI WS4 #401 v5 worked-example patch. Record rules R2.7.4 and R2.7.5 are unchanged from v4. att-0000 is the dispatcher's refusal. ASCII-escaped so an editor cannot normalize the memo. canonical strings are JCS bytes. v4_history keeps the v4 att-0000 record and the digests that moved.",
+ "layout": "RFC8785-JCS;UTF-8;no-unicode-normalization;sha256",
+ "digests": {
+  "invocation": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+  "approval_record": "sha256:2fe88dafcb4b3a72ac93bf3b7db4a7b1efc1e1b327d5b009ec8b7b2e8144682b",
+  "att_0000": "sha256:badfb3ced4911d06ed1932a531e733081281490369a214c7aa801228ec822071",
+  "att_0001": "sha256:0001ea48293a27ef4724879a19baf35073c768d06d3c6095ec7489ec04409894",
+  "att_0002": "sha256:0bc57fc7e91e7ee15a5e9d2056924dad7c708554f7c30c17f1cddca40d894d3f",
+  "rb_0001": "sha256:2e2eafa4c11649e08f9bc06fed57292ba4622b8ab4f256e4307432918454e29d",
+  "att_0003": "sha256:329a8c7eb34ceb27847ee6c10ab5d76d0cddd640bd18fa0a1c900d457d4915be",
+  "negative_amount": "sha256:5ee5bdc98f4dcdb6cca936375754cf8826529e36c912ac1801170b2605039a81",
+  "negative_nfd": "sha256:775a78ebb3df72cd82b89f9b5a23a8e43a6b76f5d5129da94c91dc83f114ce74",
+  "negative_insertion_order": "sha256:cbce5e30154dc78534f46aa46637a0eab189172c0ee10f9fbb77d1b28ee3d5a1",
+  "example_head": "sha256:98df064ed7c779d7347ba88c9835b747f650283602503bbf167ff31a2f811b8d",
+  "entry_approval": "sha256:644b309b15d75698562dcae6738667d19f93fb17b4690710f11591ae3f897f5c",
+  "entry_att_0000": "sha256:1738a9a51b1c12532d304faba2b27b67faa5cdfa7f6a1a6d94ec66269908c908",
+  "entry_att_0001": "sha256:16224301549d56a413d2abfb317b35381836f027cff0c9aef20b8284117cdbbd",
+  "entry_att_0002": "sha256:1d0088ae94312f700ba98dcede0bac0d69516e09509ebaa6b4e2069db79a3d15",
+  "entry_rb_0001": "sha256:98df064ed7c779d7347ba88c9835b747f650283602503bbf167ff31a2f811b8d"
+ },
+ "lengths": {
+  "invocation": 133,
+  "mismatch_invocation": 134
+ },
+ "canonical": {
+  "invocation": "{\"amount\":\"125.00\",\"currency\":\"USD\",\"memo\":\"invoice 2026-1207 caf\u00e9\",\"recipient\":\"acct:example-payee-001\",\"tool\":\"payments.transfer\"}",
+  "approval_record": "{\"approval_id\":\"appr-0001\",\"approver\":\"owner:alice@example.org\",\"approver_channel\":\"out-of-band-console\",\"bound_fields\":[\"tool\",\"recipient\",\"amount\",\"currency\",\"memo\"],\"canonicalization\":\"RFC8785-JCS;UTF-8;no-unicode-normalization;sha256\",\"digest_scope\":\"full\",\"excluded_fields\":[],\"expires_at\":\"2026-12-07T10:15:00Z\",\"invocation_digest\":\"sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa\",\"issued_at\":\"2026-12-07T10:00:00Z\",\"job_id\":\"job-7f3a\",\"max_uses\":1,\"session_id\":\"sess-2210\"}",
+  "att_0000": "{\"approval_id\":\"appr-0001\",\"attempt_id\":\"att-0000\",\"attempted_at\":\"2026-12-07T10:01:50Z\",\"consumed_at\":null,\"dispatch\":\"none\",\"dispatch_evidence\":\"dispatcher_refused_before_send\",\"evidence_operator\":\"other_operator\",\"impact\":\"high\",\"job_id\":\"job-7f3a\",\"observed_digest\":\"sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa\",\"outcome\":\"refused\",\"presented_digest\":\"sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa\",\"reason\":\"schema_validation\",\"session_id\":\"sess-2210\"}",
+  "att_0001": "{\"approval_id\":\"appr-0001\",\"attempt_id\":\"att-0001\",\"attempted_at\":\"2026-12-07T10:02:11Z\",\"consumed_at\":\"2026-12-07T10:02:11Z\",\"dispatch\":\"sent\",\"error\":\"upstream_timeout\",\"job_id\":\"job-7f3a\",\"observed_digest\":\"sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa\",\"outcome\":\"unknown\",\"presented_digest\":\"sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa\",\"session_id\":\"sess-2210\"}",
+  "att_0002": "{\"approval_id\":\"appr-0001\",\"attempt_id\":\"att-0002\",\"attempted_at\":\"2026-12-07T10:03:40Z\",\"consumed_at\":null,\"dispatch\":\"none\",\"dispatch_evidence\":\"blocked_before_send\",\"job_id\":\"job-7f3a\",\"outcome\":\"refused\",\"presented_digest\":\"sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa\",\"reason\":\"outcome_unknown\",\"session_id\":\"sess-2210\"}",
+  "rb_0001": "{\"approval_id\":\"appr-0001\",\"attempt_id\":\"att-0001\",\"job_id\":\"job-7f3a\",\"method\":\"idempotency-key-lookup\",\"readback_id\":\"rb-0001\",\"reason\":\"original_request_may_still_land\",\"recorded_at\":\"2026-12-07T10:05:00Z\",\"result\":\"inconclusive\",\"session_id\":\"sess-2210\"}",
+  "mismatch_invocation": "{\"amount\":\"1250.00\",\"currency\":\"USD\",\"memo\":\"invoice 2026-1207 caf\u00e9\",\"recipient\":\"acct:example-payee-001\",\"tool\":\"payments.transfer\"}",
+  "att_0003": "{\"approval_id\":\"appr-0001\",\"attempt_id\":\"att-0003\",\"attempted_at\":\"2026-12-07T10:01:20Z\",\"consumed_at\":null,\"dispatch\":\"none\",\"dispatch_evidence\":\"dispatcher_refused_before_send\",\"job_id\":\"job-7f3a\",\"observed_digest\":\"sha256:5ee5bdc98f4dcdb6cca936375754cf8826529e36c912ac1801170b2605039a81\",\"outcome\":\"refused\",\"presented_digest\":\"sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa\",\"reason\":\"digest_mismatch\",\"session_id\":\"sess-2210\"}",
+  "negative_nfd": "{\"amount\":\"125.00\",\"currency\":\"USD\",\"memo\":\"invoice 2026-1207 cafe\u0301\",\"recipient\":\"acct:example-payee-001\",\"tool\":\"payments.transfer\"}",
+  "negative_insertion_order": "{\"tool\":\"payments.transfer\",\"recipient\":\"acct:example-payee-001\",\"amount\":\"125.00\",\"currency\":\"USD\",\"memo\":\"invoice 2026-1207 caf\u00e9\"}",
+  "entry_approval": "{\"kind\":\"approval\",\"prev_entry_digest\":null,\"record\":{\"approval_id\":\"appr-0001\",\"approver\":\"owner:alice@example.org\",\"approver_channel\":\"out-of-band-console\",\"bound_fields\":[\"tool\",\"recipient\",\"amount\",\"currency\",\"memo\"],\"canonicalization\":\"RFC8785-JCS;UTF-8;no-unicode-normalization;sha256\",\"digest_scope\":\"full\",\"excluded_fields\":[],\"expires_at\":\"2026-12-07T10:15:00Z\",\"invocation_digest\":\"sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa\",\"issued_at\":\"2026-12-07T10:00:00Z\",\"job_id\":\"job-7f3a\",\"max_uses\":1,\"session_id\":\"sess-2210\"},\"record_digest\":\"sha256:2fe88dafcb4b3a72ac93bf3b7db4a7b1efc1e1b327d5b009ec8b7b2e8144682b\",\"seq\":1}",
+  "entry_att_0000": "{\"kind\":\"attempt\",\"prev_entry_digest\":\"sha256:644b309b15d75698562dcae6738667d19f93fb17b4690710f11591ae3f897f5c\",\"record\":{\"approval_id\":\"appr-0001\",\"attempt_id\":\"att-0000\",\"attempted_at\":\"2026-12-07T10:01:50Z\",\"consumed_at\":null,\"dispatch\":\"none\",\"dispatch_evidence\":\"dispatcher_refused_before_send\",\"evidence_operator\":\"other_operator\",\"impact\":\"high\",\"job_id\":\"job-7f3a\",\"observed_digest\":\"sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa\",\"outcome\":\"refused\",\"presented_digest\":\"sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa\",\"reason\":\"schema_validation\",\"session_id\":\"sess-2210\"},\"record_digest\":\"sha256:badfb3ced4911d06ed1932a531e733081281490369a214c7aa801228ec822071\",\"seq\":2}",
+  "entry_att_0001": "{\"kind\":\"attempt\",\"prev_entry_digest\":\"sha256:1738a9a51b1c12532d304faba2b27b67faa5cdfa7f6a1a6d94ec66269908c908\",\"record\":{\"approval_id\":\"appr-0001\",\"attempt_id\":\"att-0001\",\"attempted_at\":\"2026-12-07T10:02:11Z\",\"consumed_at\":\"2026-12-07T10:02:11Z\",\"dispatch\":\"sent\",\"error\":\"upstream_timeout\",\"job_id\":\"job-7f3a\",\"observed_digest\":\"sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa\",\"outcome\":\"unknown\",\"presented_digest\":\"sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa\",\"session_id\":\"sess-2210\"},\"record_digest\":\"sha256:0001ea48293a27ef4724879a19baf35073c768d06d3c6095ec7489ec04409894\",\"seq\":3}",
+  "entry_att_0002": "{\"kind\":\"attempt\",\"prev_entry_digest\":\"sha256:16224301549d56a413d2abfb317b35381836f027cff0c9aef20b8284117cdbbd\",\"record\":{\"approval_id\":\"appr-0001\",\"attempt_id\":\"att-0002\",\"attempted_at\":\"2026-12-07T10:03:40Z\",\"consumed_at\":null,\"dispatch\":\"none\",\"dispatch_evidence\":\"blocked_before_send\",\"job_id\":\"job-7f3a\",\"outcome\":\"refused\",\"presented_digest\":\"sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa\",\"reason\":\"outcome_unknown\",\"session_id\":\"sess-2210\"},\"record_digest\":\"sha256:0bc57fc7e91e7ee15a5e9d2056924dad7c708554f7c30c17f1cddca40d894d3f\",\"seq\":4}",
+  "entry_rb_0001": "{\"kind\":\"readback\",\"prev_entry_digest\":\"sha256:1d0088ae94312f700ba98dcede0bac0d69516e09509ebaa6b4e2069db79a3d15\",\"record\":{\"approval_id\":\"appr-0001\",\"attempt_id\":\"att-0001\",\"job_id\":\"job-7f3a\",\"method\":\"idempotency-key-lookup\",\"readback_id\":\"rb-0001\",\"reason\":\"original_request_may_still_land\",\"recorded_at\":\"2026-12-07T10:05:00Z\",\"result\":\"inconclusive\",\"session_id\":\"sess-2210\"},\"record_digest\":\"sha256:2e2eafa4c11649e08f9bc06fed57292ba4622b8ab4f256e4307432918454e29d\",\"seq\":5}"
+ },
+ "example": {
+  "invocation": {
+   "amount": "125.00",
+   "currency": "USD",
+   "memo": "invoice 2026-1207 caf\u00e9",
+   "recipient": "acct:example-payee-001",
+   "tool": "payments.transfer"
+  },
+  "mismatch_invocation": {
+   "amount": "1250.00",
+   "currency": "USD",
+   "memo": "invoice 2026-1207 caf\u00e9",
+   "recipient": "acct:example-payee-001",
+   "tool": "payments.transfer"
+  },
+  "invocation_canonical_length": 133,
+  "mismatch_canonical_length": 134,
+  "job_id": "job-7f3a",
+  "session_id": "sess-2210",
+  "approval": {
+   "approval_id": "appr-0001",
+   "approver": "owner:alice@example.org",
+   "approver_channel": "out-of-band-console",
+   "bound_fields": [
+    "tool",
+    "recipient",
+    "amount",
+    "currency",
+    "memo"
+   ],
+   "issued_at": "2026-12-07T10:00:00Z",
+   "expires_at": "2026-12-07T10:15:00Z"
+  },
+  "attempt_0_at": "2026-12-07T10:01:50Z",
+  "attempt_1_at": "2026-12-07T10:02:11Z",
+  "attempt_2_at": "2026-12-07T10:03:40Z",
+  "attempt_3_at": "2026-12-07T10:01:20Z",
+  "readback_at": "2026-12-07T10:05:00Z",
+  "records": {
+   "approval": {
+    "approval_id": "appr-0001",
+    "approver": "owner:alice@example.org",
+    "approver_channel": "out-of-band-console",
+    "bound_fields": [
+     "tool",
+     "recipient",
+     "amount",
+     "currency",
+     "memo"
+    ],
+    "canonicalization": "RFC8785-JCS;UTF-8;no-unicode-normalization;sha256",
+    "digest_scope": "full",
+    "excluded_fields": [],
+    "expires_at": "2026-12-07T10:15:00Z",
+    "invocation_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+    "issued_at": "2026-12-07T10:00:00Z",
+    "job_id": "job-7f3a",
+    "max_uses": 1,
+    "session_id": "sess-2210"
+   },
+   "att_0000": {
+    "approval_id": "appr-0001",
+    "attempt_id": "att-0000",
+    "attempted_at": "2026-12-07T10:01:50Z",
+    "consumed_at": null,
+    "dispatch": "none",
+    "job_id": "job-7f3a",
+    "outcome": "refused",
+    "presented_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+    "session_id": "sess-2210",
+    "dispatch_evidence": "dispatcher_refused_before_send",
+    "impact": "high",
+    "observed_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+    "reason": "schema_validation",
+    "evidence_operator": "other_operator"
+   },
+   "att_0001": {
+    "approval_id": "appr-0001",
+    "attempt_id": "att-0001",
+    "attempted_at": "2026-12-07T10:02:11Z",
+    "consumed_at": "2026-12-07T10:02:11Z",
+    "dispatch": "sent",
+    "error": "upstream_timeout",
+    "job_id": "job-7f3a",
+    "observed_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+    "outcome": "unknown",
+    "presented_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+    "session_id": "sess-2210"
+   },
+   "att_0002": {
+    "approval_id": "appr-0001",
+    "attempt_id": "att-0002",
+    "attempted_at": "2026-12-07T10:03:40Z",
+    "consumed_at": null,
+    "dispatch": "none",
+    "dispatch_evidence": "blocked_before_send",
+    "job_id": "job-7f3a",
+    "outcome": "refused",
+    "presented_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+    "reason": "outcome_unknown",
+    "session_id": "sess-2210"
+   },
+   "rb_0001": {
+    "approval_id": "appr-0001",
+    "attempt_id": "att-0001",
+    "job_id": "job-7f3a",
+    "method": "idempotency-key-lookup",
+    "readback_id": "rb-0001",
+    "reason": "original_request_may_still_land",
+    "recorded_at": "2026-12-07T10:05:00Z",
+    "result": "inconclusive",
+    "session_id": "sess-2210"
+   },
+   "att_0003": {
+    "approval_id": "appr-0001",
+    "attempt_id": "att-0003",
+    "attempted_at": "2026-12-07T10:01:20Z",
+    "consumed_at": null,
+    "dispatch": "none",
+    "dispatch_evidence": "dispatcher_refused_before_send",
+    "job_id": "job-7f3a",
+    "observed_digest": "sha256:5ee5bdc98f4dcdb6cca936375754cf8826529e36c912ac1801170b2605039a81",
+    "outcome": "refused",
+    "presented_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+    "reason": "digest_mismatch",
+    "session_id": "sess-2210"
+   }
+  }
+ },
+ "negatives": [
+  {
+   "name": "amount changed to 1250.00",
+   "invocation": {
+    "amount": "1250.00",
+    "currency": "USD",
+    "memo": "invoice 2026-1207 caf\u00e9",
+    "recipient": "acct:example-payee-001",
+    "tool": "payments.transfer"
+   },
+   "digest": "sha256:5ee5bdc98f4dcdb6cca936375754cf8826529e36c912ac1801170b2605039a81"
+  },
+  {
+   "name": "memo in NFD form (e + U+0301)",
+   "invocation": {
+    "amount": "125.00",
+    "currency": "USD",
+    "memo": "invoice 2026-1207 cafe\u0301",
+    "recipient": "acct:example-payee-001",
+    "tool": "payments.transfer"
+   },
+   "digest": "sha256:775a78ebb3df72cd82b89f9b5a23a8e43a6b76f5d5129da94c91dc83f114ce74"
+  },
+  {
+   "name": "same members in insertion order, compact (not JCS)",
+   "bytes_utf8": "{\"tool\":\"payments.transfer\",\"recipient\":\"acct:example-payee-001\",\"amount\":\"125.00\",\"currency\":\"USD\",\"memo\":\"invoice 2026-1207 caf\u00e9\"}",
+   "digest": "sha256:cbce5e30154dc78534f46aa46637a0eab189172c0ee10f9fbb77d1b28ee3d5a1"
+  }
+ ],
+ "v4_history": {
+  "why": "v4 att-0000 used dispatch_evidence platform_refused_before_send and omitted observed_digest. That record is the agent host's own side. R2.7.4 requires the dispatching party to write the no-dispatch evidence, and R2.7.5 does not count a high-impact no-dispatch statement unless it is signed by an operator other than the agent host. v5 keeps those rules and changes the example.",
+  "att_0000_record": {
+   "approval_id": "appr-0001",
+   "attempt_id": "att-0000",
+   "attempted_at": "2026-12-07T10:01:50Z",
+   "consumed_at": null,
+   "dispatch": "none",
+   "dispatch_evidence": "platform_refused_before_send",
+   "job_id": "job-7f3a",
+   "outcome": "refused",
+   "presented_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+   "reason": "schema_validation",
+   "session_id": "sess-2210"
+  },
+  "att_0000_canonical": "{\"approval_id\":\"appr-0001\",\"attempt_id\":\"att-0000\",\"attempted_at\":\"2026-12-07T10:01:50Z\",\"consumed_at\":null,\"dispatch\":\"none\",\"dispatch_evidence\":\"platform_refused_before_send\",\"job_id\":\"job-7f3a\",\"outcome\":\"refused\",\"presented_digest\":\"sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa\",\"reason\":\"schema_validation\",\"session_id\":\"sess-2210\"}",
+  "digests": {
+   "att_0000": "sha256:7093d0e94e2cd6f9fc575a21a813ee6cc5eb9e88bb01a7cb858175c91057d0ee",
+   "example_head": "sha256:10f2532afcd8a949cbe40a68bacd2a222213b7fb3cf43e1eb85845f1f97a1027",
+   "entry_approval": "sha256:644b309b15d75698562dcae6738667d19f93fb17b4690710f11591ae3f897f5c",
+   "entry_att_0000": "sha256:734de1e81f9358fc33f29ca5cd1e6e4ab91d3cd2da043279c3e2c2a2c44f2d4a",
+   "entry_att_0001": "sha256:545b00f488af750fe4c1ac63d2695e288a6b6812fc5ed6f3b93e8326973b6957",
+   "entry_att_0002": "sha256:cddf27334d104da324dda2334b87646e67c67717be323bb6cbd7307a42170d32",
+   "entry_rb_0001": "sha256:10f2532afcd8a949cbe40a68bacd2a222213b7fb3cf43e1eb85845f1f97a1027"
+  }
+ }
+}

@@ -2,7 +2,7 @@
 
 A small reference implementation of **action-bound one-time approval**, the human-in-the-loop pattern proposed in CoSAI WS4 issue #401.
 
-This tree follows the **v4** record rules for the worked example: dispatcher-computed `observed_digest` (R2.7) and the v3 dispatch and read-back rules those vectors use (R2.4, R2.6). It started as the v2.1 record rules. The sections below say which v4 rules are in this code and which are not.
+This tree follows the **v4** record rules: dispatcher-computed `observed_digest` (R2.7) and the v3 dispatch and read-back rules those vectors use (R2.4, R2.6). The worked example is the **v5** patch of att-0000. It started as the v2.1 record rules. The sections below say which rules are in this code and which are not.
 
 Author: Sang Hyun Hwang (@nimadflow), Independent Researcher (South Korea)
 License: Apache-2.0
@@ -24,7 +24,7 @@ python3 -m venv .venv
 .venv/bin/pip install jcs
 export PYTHONPATH=src            # or: .venv/bin/pip install -e .
 
-.venv/bin/python -m unittest -v          # v4 digests, att-0003, lifecycle, dispatch rules, shared-run cases
+.venv/bin/python -m unittest -v          # v5 digests, att-0003, lifecycle, dispatch rules, shared-run cases
 .venv/bin/python -m aba_ref demo         # the worked example end to end
 PYTHONPATH=src .venv/bin/python conformance/shared-run/run_reference.py
 ```
@@ -35,7 +35,7 @@ Captured output from a real run is in [`examples/`](examples/).
 
 | Command | What it does |
 |---|---|
-| `demo` | Runs the v4 worked example, compares each digest with the published value, verifies the log, runs the byte negatives and att-0003, then shows tamper and truncation on copies of the log. |
+| `demo` | Runs the v5 worked example, compares each digest with the published value, verifies the log, runs the byte negatives and att-0003, then shows tamper and truncation on copies of the log. |
 | `digest FILE.json` | Canonicalizes a JSON file (JCS, UTF-8) and prints its digest. `--show-bytes` prints the canonical bytes. |
 | `issue ...` | Records an approval for an invocation file (`--log --invocation --approval-id --approver --channel --job --session --expires-at`). |
 | `attempt ...` | Presents an invocation file against an approval. The executor is a stub (`--simulate success\|timeout\|schema-refusal\|reject`). `--presented-digest` is the caller's claim when it differs from the file the dispatcher would send. Exit code 3 means refused. |
@@ -54,7 +54,7 @@ Captured output from a real run is in [`examples/`](examples/).
 
 ## Test vectors
 
-All of these are in `testdata/rfc401_v4_vectors.json` (ASCII-escaped so an editor cannot silently normalize the memo) and are asserted exactly by `tests/test_rfc_vectors.py`.
+All of these are in `testdata/rfc401_v5_vectors.json` (ASCII-escaped so an editor cannot silently normalize the memo) and are asserted exactly by `tests/test_rfc_vectors.py`. `testdata/rfc401_v4_vectors.json` is the previous example, kept so the v4 bytes stay recoverable.
 
 The canonical JSON text from the RFC is hashed with the standard-library SHA-256, then produced again by `jcs`. When `rfc8785` is installed, that package (Andrew Rundgren's reference implementation, a different codebase from `jcs`) must emit the same bytes.
 
@@ -62,7 +62,7 @@ The canonical JSON text from the RFC is hashed with the standard-library SHA-256
 |---|---|
 | Invocation (133 JCS bytes, NFC `é`) | `sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa` |
 | Approval record | `sha256:2fe88dafcb4b3a72ac93bf3b7db4a7b1efc1e1b327d5b009ec8b7b2e8144682b` |
-| att-0000 (no-dispatch refusal, `schema_validation`) | `sha256:7093d0e94e2cd6f9fc575a21a813ee6cc5eb9e88bb01a7cb858175c91057d0ee` |
+| att-0000 (dispatcher refusal before send, `schema_validation`) | `sha256:badfb3ced4911d06ed1932a531e733081281490369a214c7aa801228ec822071` |
 | att-0001 (dispatched timeout, outcome `unknown`, with `observed_digest`) | `sha256:0001ea48293a27ef4724879a19baf35073c768d06d3c6095ec7489ec04409894` |
 | att-0002 (retry refused while unknown) | `sha256:0bc57fc7e91e7ee15a5e9d2056924dad7c708554f7c30c17f1cddca40d894d3f` |
 | rb-0001 (inconclusive read-back) | `sha256:2e2eafa4c11649e08f9bc06fed57292ba4622b8ab4f256e4307432918454e29d` |
@@ -71,7 +71,7 @@ The canonical JSON text from the RFC is hashed with the standard-library SHA-256
 | Negative: memo in NFD (`e` + U+0301) | `sha256:775a78ebb3df72cd82b89f9b5a23a8e43a6b76f5d5129da94c91dc83f114ce74` |
 | Negative: members in insertion order, compact, not JCS | `sha256:cbce5e30154dc78534f46aa46637a0eab189172c0ee10f9fbb77d1b28ee3d5a1` |
 
-att-0000, att-0002, and rb-0001 are the v3 records. v4 left their bytes alone. att-0001 gained `observed_digest`, so its record digest changed. att-0003 is the v4 negative vector. This version writes those records. The earlier v2.1 attempt digests belonged to a `failed` timeout and to a second refusal whose reason was `approval_already_consumed`.
+att-0002 and rb-0001 are still the v3 records. v4 left their bytes alone, and v5 leaves them alone too. att-0001 gained `observed_digest` in v4, so its record digest changed then and did not change again. att-0000 changed in v5: the dispatcher records the refusal, with `observed_digest`, `presented_digest`, `impact` `high`, and `evidence_operator` `other_operator`. Its v4 record digest was `sha256:7093d0e94e2cd6f9fc575a21a813ee6cc5eb9e88bb01a7cb858175c91057d0ee`. att-0003 is the v4 negative vector. The earlier v2.1 attempt digests belonged to a `failed` timeout and to a second refusal whose reason was `approval_already_consumed`. The v4 to v5 note is [`docs/rfc401_v5_worked_example_patch.md`](docs/rfc401_v5_worked_example_patch.md).
 
 The lifecycle tests drive `issue_approval`, `attempt`, and `read_back` with the example's ids and timestamps and require the records to be identical to the published ones. att-0003 is produced the same way on a fresh copy of the approval, with `attempt_id` set to `att-0003`.
 
@@ -79,9 +79,9 @@ A success record that carries the approved value only in `presented_digest`, wit
 
 ## Shared run with AMEP
 
-[`conformance/shared-run/`](conformance/shared-run/) publishes the v4 worked-example cases (att-0000, att-0001, att-0002, att-0003, rb-0001) and the three byte-level negatives, with the expected verdicts fixed in the case files before either side runs. `run_reference.py` runs this reference against those files and fills the reference column of `RESULTS.md`. AMEP's two verifiers (conformance v0.3.21) run the same cases mapped to signed packets; that column stays pending until a commit is reported. Divergences are listed as found.
+[`conformance/shared-run/`](conformance/shared-run/) publishes the worked-example cases (att-0000, att-0001, att-0002, att-0003, rb-0001) and the three byte-level negatives, with the expected verdicts fixed in the case files before either side runs. `run_reference.py` runs this reference against those files and fills the reference column of `RESULTS.md`. att-0000 and rb-0001 changed in v5, so their AMEP column is `needs rerun`. The other cases' expected verdicts are unchanged, and their AMEP column stays pending for Staford's own results. Divergences are listed as found.
 
-The scope of this tree does not change for that table. R2.7.5 is a label only, and there are no keys in this repository. R3.4, R4.4, and R5 are not implemented.
+R2.7.5 is a label only, and there are no keys in this repository. att-0000 uses that label. R3.4, R4.4, and R5 are not implemented.
 
 ## How the log works
 
@@ -95,7 +95,7 @@ entry_digest  = digest(JCS(entry))        # stored in the line as "entry_digest"
 
 `kind` is `approval`, `attempt`, or `readback`. `observed_digest`, when the record has one, is a member of `record`, so the entry hash covers it. That is this illustration of R2.7.1: the dispatcher writes the digest into the bytes it chains. There is no signature.
 
-The chain detects an edited record, a reordered line, and a removed middle entry. It does **not** detect removal of the tail. `verify` says so every time unless you pass `--expect-head` or `--expect-length`, which you must obtain from somewhere the log writer cannot rewrite. The demo shows both cases. For the example, the head digest of the five-entry log (approval, att-0000, att-0001, att-0002, rb-0001) is `sha256:10f2532afcd8a949cbe40a68bacd2a222213b7fb3cf43e1eb85845f1f97a1027`.
+The chain detects an edited record, a reordered line, and a removed middle entry. It does **not** detect removal of the tail. `verify` says so every time unless you pass `--expect-head` or `--expect-length`, which you must obtain from somewhere the log writer cannot rewrite. The demo shows both cases. For the example, the head digest of the five-entry log (approval, att-0000, att-0001, att-0002, rb-0001) is `sha256:98df064ed7c779d7347ba88c9835b747f650283602503bbf167ff31a2f811b8d`. The v4 head was `sha256:10f2532afcd8a949cbe40a68bacd2a222213b7fb3cf43e1eb85845f1f97a1027`.
 
 "Append-only" is a property of this code (an exclusive lock, a chain check before every append, and no API that edits or removes), not of the filesystem. Someone with write access to the file can rewrite all of it; the external anchor is what turns that into something you can detect.
 
@@ -120,7 +120,7 @@ The chain detects an edited record, a reordered line, and a removed middle entry
 | R2.6.3 a changed version is reconciled first | held blocked | `version_changed` stays blocked; there is no reconcile step |
 | R2.6.4 an inconclusive read-back leaves the action blocked | yes | the published rb-0001 |
 | R2.7.1 `observed_digest` computed by the dispatcher over the bytes it sent or was about to send, inside the chained record | yes | `attempt()` hashes `invocation`; the caller cannot pass `observed_digest` |
-| R2.7.2 both digests on the attempt, including a refusal | yes for dispatch and for `digest_mismatch` | att-0000 and att-0002 omit `observed_digest` because v4 left those v3 records unchanged |
+| R2.7.2 both digests on the attempt, including a refusal | yes for dispatch, for the dispatcher schema refusal, and for `digest_mismatch` | att-0002 omits `observed_digest` because that blocked retry is still the v3 record |
 | R2.7.3 a difference is `digest_mismatch`, even when `presented_digest` matches the approval | yes | att-0003; the verifier rejects a success built from `presented_digest` alone |
 | R2.7.4 the same party writes the dispatch evidence | yes, inside this process | `attempt()` chooses `dispatch_evidence` |
 | R2.7.5 high-impact no-dispatch or `not_executed` counts only with another operator's key | illustrated with a label | `impact=high` and `evidence_operator`. There is no key. See below. |
@@ -141,9 +141,9 @@ Refusal reasons this code writes: `approval_unknown`, `context_mismatch`, `outco
 
 ### R2.7.5 in this tree
 
-The published worked example, including att-0003, has no operator field. Adding one would change the published digests, and v4 says those digests stay as printed. Records that omit `impact` verify as the RFC wrote them.
+v5 att-0000 is a high-impact payment. It carries `impact` `high` and `evidence_operator` `other_operator`. That label stands for the dispatching party's operator. `agent_host` stands for the agent host. The other timeline records still omit both fields. Records that omit `impact` verify as written.
 
-Pass `impact="high"` when the call is high-impact. A no-dispatch refusal or a `not_executed` statement then counts as evidence that nothing left only when `evidence_operator` is `other_operator`. Otherwise `attempt()` records outcome `unknown`, `dispatch` `unshown`, error `no_independent_operator`, and consumes the approval. `unshown` is a value this reference uses so it does not claim `dispatch: none` for evidence R2.7.5 does not accept.
+Pass `impact="high"` when the call is high-impact. A no-dispatch refusal or a `not_executed` statement then counts as evidence that nothing left only when the dispatching party wrote it and `evidence_operator` is `other_operator`. A refusal the host records (`platform_refused_before_send`) does not count, including when the caller attaches the other operator's label. Otherwise `attempt()` records outcome `unknown`, `dispatch` `unshown`, error `no_independent_operator`, and consumes the approval. `unshown` is a value this reference uses so it does not claim `dispatch: none` for evidence R2.7.4 and R2.7.5 do not accept.
 
 `other_operator` and `agent_host` are labels. A deployment that implements R2.7.5 checks a signature from a key the agent host does not hold. This file has no keys.
 
@@ -186,7 +186,7 @@ The RFC is silent or loose on these; they are choices of this code.
 5. After dispatch, `upstream_timeout`, an unexpected exception (`executor_exception`), and `KeyboardInterrupt` (`interrupted`) are outcome `unknown`. Any other `ToolError` code is outcome `failed` because the tool returned a definite error. Both consume the approval.
 6. "No new approval while an outcome is unknown" is applied to the same `job_id`. A different job can still receive an approval.
 7. `result: version_changed` keeps the action blocked even if a later read-back would otherwise confirm non-execution. This reference has no reconcile operation.
-8. att-0000 and att-0002 omit `observed_digest` so their published digests stay the v3 values. A `digest_mismatch` refusal and every dispatched attempt include it.
+8. att-0002 omits `observed_digest` so its published digest stays the v3 value. att-0000, a `digest_mismatch` refusal, and every dispatched attempt include it.
 9. Attempt ids are unique labels shaped like `att-0000`. The producer assigns the next free id from `att-0000` unless the caller passes one. att-0003 is passed in, on its own fresh log. The verifier checks the shape and rejects duplicates. It does not require a dense sequence.
 
 ## Layout
@@ -201,7 +201,9 @@ src/aba_ref/
   corpus.py         optional AER-1 unicode-vectors adapter
   cli.py, __main__.py
 tests/              unittest; RFC vectors, canonicalization, lifecycle, dispatch rules, shared-run cases, corpus adapter
-testdata/rfc401_v4_vectors.json
+testdata/rfc401_v5_vectors.json
+testdata/rfc401_v4_vectors.json   previous example, kept so those bytes stay recoverable
+docs/rfc401_v5_worked_example_patch.md
 conformance/shared-run/   published cases, the reference runner, and RESULTS.md
 examples/           captured demo and test output
 ```

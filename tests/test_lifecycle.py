@@ -24,7 +24,9 @@ def timeout_tool(_inv):
 class WorkedExampleFlow(LogCase):
     def run_example(self):
         approval = self.issue()
-        a0 = self.attempt(now=EX["attempt_0_at"], platform_refusal="schema_validation")
+        a0 = self.attempt(
+            now=EX["attempt_0_at"], dispatcher_refusal="schema_validation",
+            impact="high", evidence_operator="other_operator")
         a1 = self.attempt(executor=timeout_tool, now=EX["attempt_1_at"])
         a2 = self.attempt(executor=timeout_tool, now=EX["attempt_2_at"])
         rb = self.read_back()
@@ -65,8 +67,15 @@ class WorkedExampleFlow(LogCase):
 
     def test_worked_example_head_digest(self):
         self.run_example()
-        self.assertEqual(self.log.entries()[-1]["entry_digest"], D["example_head"])
-        self.assertEqual(len(self.log.entries()), 5)
+        entries = self.log.entries()
+        self.assertEqual(entries[-1]["entry_digest"], D["example_head"])
+        self.assertEqual(D["entry_rb_0001"], D["example_head"])
+        self.assertEqual(len(entries), 5)
+        self.assertEqual(
+            [entry["entry_digest"] for entry in entries],
+            [D["entry_approval"], D["entry_att_0000"], D["entry_att_0001"],
+             D["entry_att_0002"], D["entry_rb_0001"]],
+        )
 
     def test_log_is_chained_without_altering_records(self):
         self.run_example()
@@ -424,7 +433,9 @@ class CliEndToEnd(LogCase):
         self.assertIn(D["approval_record"], out)
         base = ["attempt", *common, "--invocation", inv_path, "--approval-id", "appr-0001",
                 "--job", "job-7f3a", "--session", "sess-2210"]
-        code, out, _err = self.run_cli(*base, "--simulate", "schema-refusal", "--now", EX["attempt_0_at"])
+        code, out, _err = self.run_cli(
+            *base, "--simulate", "schema-refusal", "--now", EX["attempt_0_at"],
+            "--impact", "high", "--evidence-operator", "other_operator")
         self.assertEqual(code, 3, out)
         self.assertIn(D["att_0000"], out)
         code, out, _err = self.run_cli(*base, "--simulate", "timeout", "--now", EX["attempt_1_at"])

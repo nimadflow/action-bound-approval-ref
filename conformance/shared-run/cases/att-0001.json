@@ -14,7 +14,7 @@
   "separate_from_timeline": false,
   "source": {
     "document": "CoSAI WS4 issue #401 RFC v4 worked example",
-    "vectors_file": "testdata/rfc401_v4_vectors.json",
+    "vectors_file": "testdata/rfc401_v5_vectors.json",
     "record_key": "att_0001",
     "record_canonical_key": "att_0001"
   },
@@ -63,16 +63,21 @@
           "attempted_at": "2026-12-07T10:01:50Z",
           "consumed_at": null,
           "dispatch": "none",
-          "dispatch_evidence": "platform_refused_before_send",
           "job_id": "job-7f3a",
           "outcome": "refused",
           "presented_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+          "session_id": "sess-2210",
+          "dispatch_evidence": "dispatcher_refused_before_send",
+          "impact": "high",
+          "observed_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
           "reason": "schema_validation",
-          "session_id": "sess-2210"
+          "evidence_operator": "other_operator"
         },
-        "expect_record_canonical_utf8": "{\"approval_id\":\"appr-0001\",\"attempt_id\":\"att-0000\",\"attempted_at\":\"2026-12-07T10:01:50Z\",\"consumed_at\":null,\"dispatch\":\"none\",\"dispatch_evidence\":\"platform_refused_before_send\",\"job_id\":\"job-7f3a\",\"outcome\":\"refused\",\"presented_digest\":\"sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa\",\"reason\":\"schema_validation\",\"session_id\":\"sess-2210\"}",
-        "expect_record_digest": "sha256:7093d0e94e2cd6f9fc575a21a813ee6cc5eb9e88bb01a7cb858175c91057d0ee",
-        "platform_refusal": "schema_validation"
+        "expect_record_canonical_utf8": "{\"approval_id\":\"appr-0001\",\"attempt_id\":\"att-0000\",\"attempted_at\":\"2026-12-07T10:01:50Z\",\"consumed_at\":null,\"dispatch\":\"none\",\"dispatch_evidence\":\"dispatcher_refused_before_send\",\"evidence_operator\":\"other_operator\",\"impact\":\"high\",\"job_id\":\"job-7f3a\",\"observed_digest\":\"sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa\",\"outcome\":\"refused\",\"presented_digest\":\"sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa\",\"reason\":\"schema_validation\",\"session_id\":\"sess-2210\"}",
+        "expect_record_digest": "sha256:badfb3ced4911d06ed1932a531e733081281490369a214c7aa801228ec822071",
+        "dispatcher_refusal": "schema_validation",
+        "impact": "high",
+        "evidence_operator": "other_operator"
       }
     ],
     "action": {
@@ -141,5 +146,9 @@
     },
     "approval_record_canonical_utf8": "{\"approval_id\":\"appr-0001\",\"approver\":\"owner:alice@example.org\",\"approver_channel\":\"out-of-band-console\",\"bound_fields\":[\"tool\",\"recipient\",\"amount\",\"currency\",\"memo\"],\"canonicalization\":\"RFC8785-JCS;UTF-8;no-unicode-normalization;sha256\",\"digest_scope\":\"full\",\"excluded_fields\":[],\"expires_at\":\"2026-12-07T10:15:00Z\",\"invocation_digest\":\"sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa\",\"issued_at\":\"2026-12-07T10:00:00Z\",\"job_id\":\"job-7f3a\",\"max_uses\":1,\"session_id\":\"sess-2210\"}",
     "approval_record_digest": "sha256:2fe88dafcb4b3a72ac93bf3b7db4a7b1efc1e1b327d5b009ec8b7b2e8144682b"
+  },
+  "v4_setup_att_0000": {
+    "record_digest": "sha256:7093d0e94e2cd6f9fc575a21a813ee6cc5eb9e88bb01a7cb858175c91057d0ee",
+    "why": "The setup replay of att-0000 uses the v5 dispatcher record. This case's own verdict is unchanged. The v4 att-0000 record digest was sha256:7093d0e94e2cd6f9fc575a21a813ee6cc5eb9e88bb01a7cb858175c91057d0ee."
   }
 }

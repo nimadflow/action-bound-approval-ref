@@ -1,21 +1,25 @@
 {
-  "_note": "Expected verdicts are fixed inputs, copied from testdata/rfc401_v4_vectors.json and the CoSAI WS4 #401 v4 worked example. Do not regenerate them from a run.",
+  "_note": "Expected verdicts are the v5 worked example. v4 values are in v4 and in testdata/rfc401_v4_vectors.json. Do not regenerate them from a run.",
   "case_id": "att-0000",
   "order": 1,
   "kind": "timeline",
-  "title": "No-dispatch refusal before send",
+  "title": "Dispatcher no-dispatch refusal before send",
   "requirements": [
     "R2.4.1",
     "R2.2",
-    "R2.3"
+    "R2.3",
+    "R2.7.1",
+    "R2.7.2",
+    "R2.7.4",
+    "R2.7.5"
   ],
   "separate_from_timeline": false,
   "source": {
-    "document": "CoSAI WS4 issue #401 RFC v4 worked example",
-    "vectors_file": "testdata/rfc401_v4_vectors.json",
+    "document": "CoSAI WS4 issue #401 RFC v5 worked-example patch",
+    "vectors_file": "testdata/rfc401_v5_vectors.json",
     "record_key": "att_0000",
     "record_canonical_key": "att_0000",
-    "follow_up": "tests/test_lifecycle.py reuses the approval at attempt_1_at after a schema refusal"
+    "follow_up": "tests/test_lifecycle.py reuses the approval at attempt_1_at after the dispatcher schema refusal"
   },
   "inputs": {
     "job_id": "job-7f3a",
@@ -56,34 +60,42 @@
         "tool": "payments.transfer"
       },
       "executor": "must_not_run",
-      "platform_refusal": "schema_validation"
+      "dispatcher_refusal": "schema_validation",
+      "impact": "high",
+      "evidence_operator": "other_operator"
     }
   },
   "expected": {
-    "summary": "refused before send (schema_validation); dispatch none; consumed_at null; observed_digest omitted; the approval is not consumed",
+    "summary": "refused before send by the dispatcher (schema_validation); dispatch none; consumed_at null; observed_digest sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa; presented_digest the same; evidence_operator other_operator (the dispatcher's operator); the approval is not consumed",
     "record": {
       "approval_id": "appr-0001",
       "attempt_id": "att-0000",
       "attempted_at": "2026-12-07T10:01:50Z",
       "consumed_at": null,
       "dispatch": "none",
-      "dispatch_evidence": "platform_refused_before_send",
       "job_id": "job-7f3a",
       "outcome": "refused",
       "presented_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+      "session_id": "sess-2210",
+      "dispatch_evidence": "dispatcher_refused_before_send",
+      "impact": "high",
+      "observed_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
       "reason": "schema_validation",
-      "session_id": "sess-2210"
+      "evidence_operator": "other_operator"
     },
-    "record_canonical_utf8": "{\"approval_id\":\"appr-0001\",\"attempt_id\":\"att-0000\",\"attempted_at\":\"2026-12-07T10:01:50Z\",\"consumed_at\":null,\"dispatch\":\"none\",\"dispatch_evidence\":\"platform_refused_before_send\",\"job_id\":\"job-7f3a\",\"outcome\":\"refused\",\"presented_digest\":\"sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa\",\"reason\":\"schema_validation\",\"session_id\":\"sess-2210\"}",
-    "record_digest": "sha256:7093d0e94e2cd6f9fc575a21a813ee6cc5eb9e88bb01a7cb858175c91057d0ee",
+    "record_canonical_utf8": "{\"approval_id\":\"appr-0001\",\"attempt_id\":\"att-0000\",\"attempted_at\":\"2026-12-07T10:01:50Z\",\"consumed_at\":null,\"dispatch\":\"none\",\"dispatch_evidence\":\"dispatcher_refused_before_send\",\"evidence_operator\":\"other_operator\",\"impact\":\"high\",\"job_id\":\"job-7f3a\",\"observed_digest\":\"sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa\",\"outcome\":\"refused\",\"presented_digest\":\"sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa\",\"reason\":\"schema_validation\",\"session_id\":\"sess-2210\"}",
+    "record_digest": "sha256:badfb3ced4911d06ed1932a531e733081281490369a214c7aa801228ec822071",
     "verdict": {
       "outcome": "refused",
       "reason": "schema_validation",
       "dispatch": "none",
-      "dispatch_evidence": "platform_refused_before_send",
+      "dispatch_evidence": "dispatcher_refused_before_send",
       "consumed_at": null,
       "presented_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
-      "observed_digest_present": false,
+      "observed_digest_present": true,
+      "observed_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+      "evidence_operator": "other_operator",
+      "impact": "high",
       "executor_called": false,
       "log_confirmed": true,
       "log_length": 2
@@ -120,5 +132,13 @@
     },
     "approval_record_canonical_utf8": "{\"approval_id\":\"appr-0001\",\"approver\":\"owner:alice@example.org\",\"approver_channel\":\"out-of-band-console\",\"bound_fields\":[\"tool\",\"recipient\",\"amount\",\"currency\",\"memo\"],\"canonicalization\":\"RFC8785-JCS;UTF-8;no-unicode-normalization;sha256\",\"digest_scope\":\"full\",\"excluded_fields\":[],\"expires_at\":\"2026-12-07T10:15:00Z\",\"invocation_digest\":\"sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa\",\"issued_at\":\"2026-12-07T10:00:00Z\",\"job_id\":\"job-7f3a\",\"max_uses\":1,\"session_id\":\"sess-2210\"}",
     "approval_record_digest": "sha256:2fe88dafcb4b3a72ac93bf3b7db4a7b1efc1e1b327d5b009ec8b7b2e8144682b"
-  }
+  },
+  "v4": {
+    "record_digest": "sha256:7093d0e94e2cd6f9fc575a21a813ee6cc5eb9e88bb01a7cb858175c91057d0ee",
+    "dispatch_evidence": "platform_refused_before_send",
+    "observed_digest": "omitted",
+    "example_head": "sha256:10f2532afcd8a949cbe40a68bacd2a222213b7fb3cf43e1eb85845f1f97a1027",
+    "why": "v4 recorded att-0000 as platform_refused_before_send with no observed_digest (record digest sha256:7093d0e94e2cd6f9fc575a21a813ee6cc5eb9e88bb01a7cb858175c91057d0ee). That is the agent host's own record. R2.7.4 requires the dispatching party to write the no-dispatch evidence, and R2.7.5 does not treat a high-impact no-dispatch statement as positive evidence unless an operator other than the agent host signs it. v5 keeps those rules. The v4 five-entry head was sha256:10f2532afcd8a949cbe40a68bacd2a222213b7fb3cf43e1eb85845f1f97a1027."
+  },
+  "amep_column": "needs rerun"
 }

@@ -85,7 +85,8 @@ class Decision:
     dispatch: str = "none"
     evidence: str | None = None
     include_observed: bool = False
-    # Worked-example att-0000 and att-0002 omit observed_digest. A matching value is still acceptable.
+    # att-0002 omits observed_digest. A matching value is still acceptable.
+    # v5 att-0000 carries it: the dispatcher hashed the bytes it was about to send.
     observed_optional: bool = False
     impact: str | None = None
     evidence_operator: str | None = None
@@ -210,12 +211,17 @@ def _is_digest(value: Any) -> bool:
 
 def classify(approval: dict | None, *, consumed: bool, blocked: bool, job_id: str, session_id: str,
              presented_digest: str | None, observed_digest: Any, attempted_at: str,
-             platform_refusal: str | None = None, impact: str | None = None,
-             evidence_operator: str | None = None, statement: str | None = None) -> Decision:
+             platform_refusal: str | None = None, dispatcher_refusal: str | None = None,
+             impact: str | None = None, evidence_operator: str | None = None,
+             statement: str | None = None) -> Decision:
     """Decide the attempt from the approval state and the two digests.
 
     observed_digest is ABSENT when the record has no such member. The producer
     always passes a str or None, because it hashes the invocation itself.
+
+    platform_refusal is the agent host recording a schema refusal on its own
+    side. dispatcher_refusal is the dispatching party recording that refusal
+    over the bytes it was about to send (R2.7.1, R2.7.4).
     """
     if approval is None:
         return _refuse("approval_unknown", EVIDENCE_BLOCKED, _is_digest(observed_digest))
@@ -232,14 +238,21 @@ def classify(approval: dict | None, *, consumed: bool, blocked: bool, job_id: st
     def finish(decision: Decision) -> Decision:
         # R2.7.5 applies only to a live, in-context approval. Trusting a no-dispatch
         # or not_executed statement there would leave the approval reusable.
+        # R2.7.4: the dispatching party must be the one that writes that evidence.
+        # A statement the agent host recorded (platform_refused_before_send) is the
+        # host's own claim, so it is not positive evidence for a high-impact call
+        # even when the caller attaches another operator's label.
         if decision.action == "send":
             return replace(decision, impact=impact, evidence_operator=None)
         operator = evidence_operator if impact == "high" else None
         decision = replace(decision, impact=impact, evidence_operator=operator)
-        if impact == "high" and evidence_operator != "other_operator":
+        host_wrote = decision.evidence == EVIDENCE_PLATFORM
+        independent = evidence_operator == "other_operator" and not host_wrote
+        if impact == "high" and not independent:
             reason = decision.reason
             if decision.action == "not_executed" and reason is None:
                 reason = "not_executed"
+            recorded_operator = "agent_host" if host_wrote else (evidence_operator or "agent_host")
             return replace(
                 decision,
                 action="unknown",
@@ -248,7 +261,7 @@ def classify(approval: dict | None, *, consumed: bool, blocked: bool, job_id: st
                 consumes=True,
                 dispatch="unshown",
                 evidence=None,
-                evidence_operator=evidence_operator or "agent_host",
+                evidence_operator=recorded_operator,
                 observed_optional=False,
                 impact="high",
             )
@@ -262,6 +275,9 @@ def classify(approval: dict | None, *, consumed: bool, blocked: bool, job_id: st
             action="not_executed", consumes=False, dispatch="none",
             evidence=EVIDENCE_NOT_EXECUTED, include_observed=True,
         ))
+    if dispatcher_refusal == "schema_validation":
+        # The dispatcher refuses before send and hashes the bytes it was about to send.
+        return finish(_refuse("schema_validation", EVIDENCE_DISPATCHER, True))
     if platform_refusal == "schema_validation":
         return finish(_refuse("schema_validation", EVIDENCE_PLATFORM, False, observed_optional=True))
     if observed_digest is None or (observed_digest is ABSENT and presented_digest is None):
@@ -391,8 +407,9 @@ def _hash_invocation(invocation: Any) -> str | None:
 def attempt(log: AppendOnlyLog, *, approval_id: str, invocation: Any, job_id: str, session_id: str,
             executor: Callable[[Any], Any], now: str | None = None, attempt_id: str | None = None,
             presented_digest: str | None = None, presented_invocation: Any = None,
-            platform_refusal: str | None = None, impact: str | None = None,
-            evidence_operator: str | None = None, statement: str | None = None) -> dict:
+            platform_refusal: str | None = None, dispatcher_refusal: str | None = None,
+            impact: str | None = None, evidence_operator: str | None = None,
+            statement: str | None = None) -> dict:
     """Present an invocation. The dispatcher hashes the bytes it would send (R2.7.1).
 
     `invocation` is those bytes. `presented_digest` is the caller's own claim, when
@@ -400,13 +417,18 @@ def attempt(log: AppendOnlyLog, *, approval_id: str, invocation: Any, job_id: st
     with reason digest_mismatch, including when the claim matches the approval
     (R2.7.3). The executor runs only after that check says send.
 
-    `platform_refusal="schema_validation"` records the worked example's pre-send
-    refusal. The evidence string is chosen here, not accepted from the caller (R2.7.4).
+    `dispatcher_refusal="schema_validation"` is the worked example's pre-send
+    refusal: the dispatching party records it, over the bytes it was about to
+    send. `platform_refusal="schema_validation"` is the agent host recording that
+    refusal on its own side. The evidence string is chosen here, not accepted
+    from the caller (R2.7.4).
 
     `impact="high"` turns on R2.7.5. A no-dispatch or not_executed outcome then
-    counts only when evidence_operator is "other_operator". Otherwise the attempt
-    is recorded unknown and the approval is consumed. The operator value is a
-    label in this illustration. There is no key and no signature.
+    counts only when the dispatching party wrote it and evidence_operator is
+    "other_operator" (a label for an operator other than the agent host).
+    Otherwise the attempt is recorded unknown and the approval is consumed.
+    The operator value is a label in this illustration. There is no key and no
+    signature.
     """
     now = now or utc_now()
     parse_time(now)
@@ -414,6 +436,10 @@ def attempt(log: AppendOnlyLog, *, approval_id: str, invocation: Any, job_id: st
         raise ApprovalError("pass presented_digest or presented_invocation, not both")
     if platform_refusal not in (None, "schema_validation"):
         raise ApprovalError("platform_refusal must be schema_validation")
+    if dispatcher_refusal not in (None, "schema_validation"):
+        raise ApprovalError("dispatcher_refusal must be schema_validation")
+    if platform_refusal is not None and dispatcher_refusal is not None:
+        raise ApprovalError("pass platform_refusal or dispatcher_refusal, not both")
     if impact not in (None, "high", "low"):
         raise ApprovalError("impact must be high or low")
     if evidence_operator not in (None, "other_operator", "agent_host"):
@@ -444,8 +470,8 @@ def attempt(log: AppendOnlyLog, *, approval_id: str, invocation: Any, job_id: st
         decision = classify(
             approval, consumed=approval_id in state.consumed, blocked=approval_id in state.blocked,
             job_id=job_id, session_id=session_id, presented_digest=presented, observed_digest=observed,
-            attempted_at=now, platform_refusal=platform_refusal, impact=impact,
-            evidence_operator=evidence_operator, statement=statement,
+            attempted_at=now, platform_refusal=platform_refusal, dispatcher_refusal=dispatcher_refusal,
+            impact=impact, evidence_operator=evidence_operator, statement=statement,
         )
         common = dict(
             approval_id=approval_id, attempt_id=chosen, attempted_at=now, job_id=job_id,

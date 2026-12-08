@@ -16,7 +16,7 @@ from .corpus import check_unicode_vectors
 from .log import AppendOnlyLog, LogError, head_of, make_entry, read_entries
 from .verify import check_invocation, check_raw_bytes, verify_log
 
-DEFAULT_VECTORS = Path(__file__).resolve().parents[2] / "testdata" / "rfc401_v4_vectors.json"
+DEFAULT_VECTORS = Path(__file__).resolve().parents[2] / "testdata" / "rfc401_v5_vectors.json"
 
 
 def _load_json_file(path: str):
@@ -71,7 +71,7 @@ def cmd_attempt(args) -> int:
         AppendOnlyLog(args.log), approval_id=args.approval_id, invocation=_load_json_file(args.invocation),
         job_id=args.job, session_id=args.session, executor=_stub_executor(args.simulate), now=args.now,
         attempt_id=args.attempt_id, presented_digest=args.presented_digest,
-        platform_refusal="schema_validation" if args.simulate == "schema-refusal" else None,
+        dispatcher_refusal="schema_validation" if args.simulate == "schema-refusal" else None,
         impact=args.impact, evidence_operator=args.evidence_operator,
         statement="not_executed" if args.statement == "not-executed" else None)
     print("(stub executor: no real side effect happens in this reference)")
@@ -87,6 +87,10 @@ def cmd_attempt(args) -> int:
         print(f"error:       {record['error']}")
     if "dispatch_evidence" in record:
         print(f"evidence:    {record['dispatch_evidence']}")
+    if "impact" in record:
+        print(f"impact:      {record['impact']}")
+    if "evidence_operator" in record:
+        print(f"operator:    {record['evidence_operator']}")
     print(f"record digest: {digest(record)}")
     return 0 if record["outcome"] != "refused" else 3
 
@@ -180,12 +184,14 @@ def cmd_demo(args) -> int:
         bound_fields=ex["approval"]["bound_fields"])
     _line("approval record digest", digest(appr), v["digests"]["approval_record"], failures)
 
-    print("== 3. att-0000: platform refuses before send, approval stays usable ==")
+    print("== 3. att-0000: the dispatcher refuses before send, over the bytes it was about to send ==")
     a0 = attempt(
         log, approval_id=appr["approval_id"], invocation=ex["invocation"], job_id=ex["job_id"],
         session_id=ex["session_id"], executor=lambda _inv: None, now=ex["attempt_0_at"],
-        platform_refusal="schema_validation")
+        dispatcher_refusal="schema_validation", impact="high", evidence_operator="other_operator")
     print(f"  outcome={a0['outcome']} dispatch={a0['dispatch']} consumed_at={a0['consumed_at']} reason={a0.get('reason')}")
+    print(f"  evidence={a0.get('dispatch_evidence')} operator={a0.get('evidence_operator')}")
+    print(f"  observed_digest={a0.get('observed_digest')}")
     _line("att-0000 digest", digest(a0), v["digests"]["att_0000"], failures)
 
     print("== 4. att-0001: dispatched, then times out. Outcome is unknown. observed_digest is the bytes sent ==")
@@ -307,7 +313,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--version", action="version", version=f"aba_ref {__version__}")
     sub = p.add_subparsers(dest="command", required=True)
 
-    d = sub.add_parser("demo", help="run the RFC #401 v4 worked example end to end")
+    d = sub.add_parser("demo", help="run the RFC #401 v5 worked example end to end")
     d.add_argument("--log", default="demo_log.jsonl")
     d.add_argument("--vectors", default=str(DEFAULT_VECTORS))
     d.set_defaults(func=cmd_demo)

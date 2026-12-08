@@ -9,7 +9,7 @@ from aba_ref.approval import attempt, issue_approval, read_back
 from aba_ref.log import AppendOnlyLog
 
 ROOT = Path(__file__).resolve().parents[1]
-VECTORS = json.loads((ROOT / "testdata" / "rfc401_v4_vectors.json").read_text(encoding="utf-8"))
+VECTORS = json.loads((ROOT / "testdata" / "rfc401_v5_vectors.json").read_text(encoding="utf-8"))
 EX = VECTORS["example"]
 
 

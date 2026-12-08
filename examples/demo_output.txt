@@ -5,10 +5,12 @@
 == 2. Issue the approval (bound to job, session, approver, expiry, one use) ==
   [OK] approval record digest
         sha256:2fe88dafcb4b3a72ac93bf3b7db4a7b1efc1e1b327d5b009ec8b7b2e8144682b
-== 3. att-0000: platform refuses before send, approval stays usable ==
+== 3. att-0000: the dispatcher refuses before send, over the bytes it was about to send ==
   outcome=refused dispatch=none consumed_at=None reason=schema_validation
+  evidence=dispatcher_refused_before_send operator=other_operator
+  observed_digest=sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa
   [OK] att-0000 digest
-        sha256:7093d0e94e2cd6f9fc575a21a813ee6cc5eb9e88bb01a7cb858175c91057d0ee
+        sha256:badfb3ced4911d06ed1932a531e733081281490369a214c7aa801228ec822071
 == 4. att-0001: dispatched, then times out. Outcome is unknown. observed_digest is the bytes sent ==
   outcome=unknown dispatch=sent consumed_at=2026-12-07T10:02:11Z error=upstream_timeout
   observed_digest=sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa
@@ -24,11 +26,11 @@
         sha256:2e2eafa4c11649e08f9bc06fed57292ba4622b8ab4f256e4307432918454e29d
 == 7. Verify the log ==
 entries: 5
-head:    sha256:10f2532afcd8a949cbe40a68bacd2a222213b7fb3cf43e1eb85845f1f97a1027
+head:    sha256:98df064ed7c779d7347ba88c9835b747f650283602503bbf167ff31a2f811b8d
 note:    truncation NOT checked: no external head digest or length was supplied (RFC R1.3, AER-1 §13)
 RESULT:  confirmed
   [OK] log head
-        sha256:10f2532afcd8a949cbe40a68bacd2a222213b7fb3cf43e1eb85845f1f97a1027
+        sha256:98df064ed7c779d7347ba88c9835b747f650283602503bbf167ff31a2f811b8d
   with the head and length held elsewhere: confirmed
 == 8. Negative vectors: each must NOT confirm against the approved digest ==
   [OK] amount changed to 1250.00: not confirmed, digest sha256:5ee5bdc98f4dcdb6...
