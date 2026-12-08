@@ -240,5 +240,5 @@
     "att_0000_record_digest": "sha256:7093d0e94e2cd6f9fc575a21a813ee6cc5eb9e88bb01a7cb858175c91057d0ee",
     "why": "rb-0001's own record is unchanged. The five-entry head changed because att-0000's record changed. The v4 head was sha256:10f2532afcd8a949cbe40a68bacd2a222213b7fb3cf43e1eb85845f1f97a1027. The v4 att-0000 record digest was sha256:7093d0e94e2cd6f9fc575a21a813ee6cc5eb9e88bb01a7cb858175c91057d0ee."
   },
-  "amep_column": "needs rerun"
+  "amep_column": "match at `5c7d795ad25bff779d4ea77dc249d61158a66c1f`: unresolved (I7). Still blocked, and nothing ran under the new approval"
 }

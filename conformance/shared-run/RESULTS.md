@@ -28,6 +28,6 @@ Reference run recorded at 2026-12-08T00:52:22Z.
 
 **Found in the v4 run and resolved in v5:** v4 att-0000's refusal was recorded on the agent host's own side, so under R2.7.5 it was not positive evidence that nothing left. AMEP returned the attempt as unknown and the follow-up as a second use of the approval (AMEP `f17a6ba`, tag `cosai-401-shared-run-1`). v5 keeps R2.7.5 and has the dispatcher record the refusal. AMEP still runs the v4 record as an extra packet, `02-att-0000-v4-record`, which returns violated (I8) as R2.7.5 requires.
 
-None found in this reference run.
+**Reference (v5 cases):** none found in this reference run.
 
-The reference matched every published verdict. att-0000 and rb-0001 are marked `needs rerun` because v5 changed their expected values from the v4 shared run (reference commit `06808c754ef5377c6ecf7491cd636f8ed611d40b`): att-0000 is now the dispatcher's refusal, and the five-entry head moved with it. The other cases' expected verdicts are unchanged. Their AMEP column stays pending for Staford's own results PR. This table does not copy the v4 AMEP column.
+The reference matched every published verdict. v5 changed the expected values of att-0000 and rb-0001 from the v4 shared run (reference commit `06808c754ef5377c6ecf7491cd636f8ed611d40b`): att-0000 is now the dispatcher's refusal, and the five-entry head moved with it. Both sides reran att-0000 and rb-0001 for v5, the reference at `af3d63b` and AMEP at `5c7d795`, and the AMEP column was filled by Staford's [PR #4](https://github.com/nimadflow/action-bound-approval-ref/pull/4). The other cases' expected verdicts are unchanged. This table does not copy the v4 AMEP column.

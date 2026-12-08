@@ -140,5 +140,5 @@
     "example_head": "sha256:10f2532afcd8a949cbe40a68bacd2a222213b7fb3cf43e1eb85845f1f97a1027",
     "why": "v4 recorded att-0000 as platform_refused_before_send with no observed_digest (record digest sha256:7093d0e94e2cd6f9fc575a21a813ee6cc5eb9e88bb01a7cb858175c91057d0ee). That is the agent host's own record. R2.7.4 requires the dispatching party to write the no-dispatch evidence, and R2.7.5 does not treat a high-impact no-dispatch statement as positive evidence unless an operator other than the agent host signs it. v5 keeps those rules. The v4 five-entry head was sha256:10f2532afcd8a949cbe40a68bacd2a222213b7fb3cf43e1eb85845f1f97a1027."
   },
-  "amep_column": "needs rerun"
+  "amep_column": "match at `5c7d795ad25bff779d4ea77dc249d61158a66c1f`: preserved. The dispatcher's refusal leaves the approval unspent, and the follow-up runs under it"
 }
