@@ -213,6 +213,13 @@ def _check_attempt(state, record: dict, where: str, findings: list[str]) -> None
             return
         _check_sent(decision, record, approval, where, findings)
         return
+    if (record.get("dispatch") == "sent" and decision.action == "refuse"
+            and decision.reason == "digest_mismatch"):
+        # A fail-open dispatcher: presented_digest and observed_digest differ, and the call left anyway.
+        findings.append(
+            f"{where}: dispatched although presented_digest and observed_digest differ; "
+            "R2.7.3 requires a refusal with reason digest_mismatch")
+        return
     expected = presend_record(
         decision, approval_id=record["approval_id"], attempt_id=record["attempt_id"],
         attempted_at=record["attempted_at"], job_id=record["job_id"], session_id=record["session_id"],

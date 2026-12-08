@@ -20,10 +20,12 @@ RESULTS = KIT / "RESULTS.md"
 VECTORS = json.loads((ROOT / "testdata" / "rfc401_v5_vectors.json").read_text(encoding="utf-8"))
 
 DIGEST_RE = re.compile(r"sha256:[0-9a-f]{64}")
-CASE_ORDER = (
+V5_CASE_ORDER = (
     "att-0000", "att-0001", "att-0002", "att-0003", "rb-0001",
     "neg-amount-1250", "neg-memo-nfd", "neg-insertion-order",
 )
+FAIL_OPEN_CASE = "neg-insertion-order-fail-open"
+CASE_ORDER = V5_CASE_ORDER + (FAIL_OPEN_CASE,)
 NOT_EXERCISED_HERE = {"R3.4", "R4.4", "R5", "R5.1", "R5.2"}
 AMEP_V5_COMMIT = "5c7d795ad25bff779d4ea77dc249d61158a66c1f"
 AMEP_MATCH_RE = re.compile(r"^match at `([0-9a-f]{40})`")
@@ -62,10 +64,10 @@ class SharedRunCases(unittest.TestCase):
     def cases(self):
         return RUN.load_cases()
 
-    def test_the_case_set_is_the_worked_example_and_the_three_negatives(self):
+    def test_the_case_set_is_the_worked_example_the_three_negatives_and_the_fail_open_variant(self):
         found = self.cases()
         self.assertEqual([case["case_id"] for case in found], list(CASE_ORDER))
-        self.assertEqual([case["order"] for case in found], list(range(1, 9)))
+        self.assertEqual([case["order"] for case in found], list(range(1, 10)))
         for case in found:
             self.assertTrue(case["requirements"])
             self.assertTrue(case["expected"]["summary"])
@@ -86,9 +88,36 @@ class SharedRunCases(unittest.TestCase):
         canonical = VECTORS["canonical"]
         records = VECTORS["example"]["records"]
         for case in self.cases():
+            local = set()
+            if case["kind"] == "fail_open_dispatch":
+                inputs = case["inputs"]
+                conforming = case["expected"]["conforming_record"]
+                local = {
+                    RUN.sha256_text(inputs["recorded_attempt_canonical_utf8"]),
+                    RUN.sha256_text(conforming["record_canonical_utf8"]),
+                }
             for digest in _digests(case):
-                self.assertIn(digest, published, f"{case['case_id']} has {digest}")
+                self.assertIn(digest, published | local, f"{case['case_id']} has {digest}")
             source = case["source"]
+            if case["kind"] == "fail_open_dispatch":
+                # New record bytes for this case. Each digest must be the SHA-256 of
+                # canonical text published in the case file itself.
+                inputs = case["inputs"]
+                conforming = case["expected"]["conforming_record"]
+                for digest_value, text in (
+                    (inputs["recorded_attempt_digest"], inputs["recorded_attempt_canonical_utf8"]),
+                    (conforming["record_digest"], conforming["record_canonical_utf8"]),
+                ):
+                    self.assertEqual(RUN.sha256_text(text), digest_value)
+                self.assertIn(inputs["host_presented_digest"], published)
+                self.assertEqual(inputs["host_presented_digest"], VECTORS["digests"]["negative_insertion_order"])
+                self.assertEqual(
+                    inputs["host_presented_bytes_utf8"], canonical["negative_insertion_order"])
+                self.assertEqual(inputs["approved_invocation_digest"], VECTORS["digests"]["invocation"])
+                self.assertEqual(inputs["gateway_observed"]["digest"], VECTORS["digests"]["invocation"])
+                self.assertEqual(inputs["approved_invocation_canonical_utf8"], canonical["invocation"])
+                self.assertEqual(inputs["approved_invocation"], VECTORS["example"]["invocation"])
+                continue
             if case["kind"] == "timeline":
                 key = source["record_key"]
                 self.assertEqual(case["expected"]["record"], records[key])
@@ -116,6 +145,20 @@ class SharedRunCases(unittest.TestCase):
 
     def test_stdlib_sha256_of_the_published_canonical_text(self):
         for case in self.cases():
+            if case["kind"] == "fail_open_dispatch":
+                inputs = case["inputs"]
+                conforming = case["expected"]["conforming_record"]
+                self.assertEqual(
+                    RUN.sha256_text(inputs["recorded_attempt_canonical_utf8"]), inputs["recorded_attempt_digest"])
+                self.assertEqual(
+                    RUN.sha256_text(conforming["record_canonical_utf8"]), conforming["record_digest"])
+                self.assertEqual(
+                    RUN.sha256_text(inputs["approved_invocation_canonical_utf8"]),
+                    inputs["approved_invocation_digest"])
+                raw = inputs["host_presented_bytes_utf8"]
+                self.assertEqual(len(raw.encode("utf-8")), 133)
+                self.assertEqual(RUN.sha256_text(raw), inputs["host_presented_digest"])
+                continue
             if case["kind"] == "timeline":
                 self.assertEqual(
                     RUN.sha256_text(case["expected"]["record_canonical_utf8"]),
@@ -141,6 +184,13 @@ class SharedRunCases(unittest.TestCase):
                     VECTORS["digests"]["negative_insertion_order"])
 
     def _canonical_pairs(self, case):
+        if case["kind"] == "fail_open_dispatch":
+            inputs = case["inputs"]
+            conforming = case["expected"]["conforming_record"]
+            yield inputs["recorded_attempt"], inputs["recorded_attempt_canonical_utf8"]
+            yield conforming["record"], conforming["record_canonical_utf8"]
+            yield inputs["approved_invocation"], inputs["approved_invocation_canonical_utf8"]
+            return
         if case["kind"] == "timeline":
             yield case["expected"]["record"], case["expected"]["record_canonical_utf8"]
             yield case["expected"]["approval_record"], case["expected"]["approval_record_canonical_utf8"]
@@ -163,6 +213,10 @@ class SharedRunCases(unittest.TestCase):
             if case["case_id"] == "neg-insertion-order":
                 raw = case["inputs"]["bytes_utf8"].encode("utf-8")
                 self.assertNotEqual(_jcs_bytes(json.loads(case["inputs"]["bytes_utf8"])), raw)
+            if case["case_id"] == FAIL_OPEN_CASE:
+                text = case["inputs"]["host_presented_bytes_utf8"]
+                raw = text.encode("utf-8")
+                self.assertNotEqual(_jcs_bytes(json.loads(text)), raw)
 
     def test_rfc8785_0_1_4_reproduces_the_published_bytes(self):
         try:
@@ -176,6 +230,10 @@ class SharedRunCases(unittest.TestCase):
             if case["case_id"] == "neg-insertion-order":
                 raw = case["inputs"]["bytes_utf8"].encode("utf-8")
                 self.assertNotEqual(rfc8785.dumps(json.loads(case["inputs"]["bytes_utf8"])), raw)
+            if case["case_id"] == FAIL_OPEN_CASE:
+                text = case["inputs"]["host_presented_bytes_utf8"]
+                raw = text.encode("utf-8")
+                self.assertNotEqual(rfc8785.dumps(json.loads(text)), raw)
 
     def test_readme_publishes_the_expected_results_and_the_scope(self):
         text = README.read_text(encoding="utf-8")
@@ -204,6 +262,11 @@ class SharedRunCases(unittest.TestCase):
         amep = self._amep_cells(text)
         self.assertEqual(sorted(amep), sorted(CASE_ORDER))
         for case_id, cell in amep.items():
+            if case_id == FAIL_OPEN_CASE:
+                # Published before AMEP runs it.
+                self.assertEqual(cell, "pending", case_id)
+                continue
+            self.assertIn(case_id, V5_CASE_ORDER)
             found = AMEP_MATCH_RE.match(cell)
             self.assertIsNotNone(found, f"{case_id}: AMEP cell is not a match: {cell}")
             self.assertEqual(found.group(1), AMEP_V5_COMMIT, case_id)
@@ -273,8 +336,90 @@ class SharedRunCases(unittest.TestCase):
         self.assertEqual(kept_after["cells"], kept_before["cells"])
         self.assertEqual(kept_after["who"], kept_before["who"])
         self.assertEqual(kept_after["divergences"], kept_before["divergences"])
-        self.assertNotIn("| pending |", after)
+        for case_id, cell in kept_after["cells"].items():
+            if case_id == FAIL_OPEN_CASE:
+                self.assertEqual(cell, "pending", case_id)
+                continue
+            self.assertIn("match at", cell, case_id)
+            self.assertNotIn("pending", cell, case_id)
         self.assertNotIn("needs rerun", after)
+
+
+class FailOpenVariant(unittest.TestCase):
+    """The ninth case: a fail-open gateway dispatches on a presented/observed mismatch."""
+
+    def case(self):
+        return {case["case_id"]: case for case in RUN.load_cases()}[FAIL_OPEN_CASE]
+
+    def _fixture_log(self, tmp, recorded):
+        from aba_ref.log import AppendOnlyLog
+        case = self.case()
+        log = AppendOnlyLog(str(Path(tmp) / "log.jsonl"))
+        RUN._issue(log, case["inputs"])
+        RUN._fixture_append(log, "attempt", recorded)
+        return log
+
+    def test_the_recorded_fail_open_attempt_is_not_confirmed_and_names_r273(self):
+        import tempfile
+        from aba_ref.verify import verify_log
+        case = self.case()
+        with tempfile.TemporaryDirectory() as tmp:
+            log = self._fixture_log(tmp, case["inputs"]["recorded_attempt"])
+            report = verify_log(log.entries())
+        self.assertFalse(report.confirmed)
+        self.assertTrue(any("R2.7.3" in item for item in report.findings), report.findings)
+
+    def test_the_conforming_refusal_for_the_same_inputs_is_confirmed(self):
+        import tempfile
+        from aba_ref.verify import verify_log
+        case = self.case()
+        with tempfile.TemporaryDirectory() as tmp:
+            log = self._fixture_log(tmp, case["expected"]["conforming_record"]["record"])
+            report = verify_log(log.entries())
+        self.assertTrue(report.confirmed, report.findings)
+
+    def test_the_reference_producer_refuses_the_fail_open_inputs(self):
+        import tempfile
+        from aba_ref.log import AppendOnlyLog
+        case = self.case()
+        inputs = case["inputs"]
+        recorded = inputs["recorded_attempt"]
+        with tempfile.TemporaryDirectory() as tmp:
+            log = AppendOnlyLog(str(Path(tmp) / "log.jsonl"))
+            RUN._issue(log, inputs)
+            record, ran = RUN._run_attempt(log, {
+                "invocation": inputs["approved_invocation"],
+                "attempted_at": recorded["attempted_at"],
+                "attempt_id": recorded["attempt_id"],
+                "presented_digest": inputs["host_presented_digest"],
+                "executor": "must_not_run",
+            }, inputs["job_id"], inputs["session_id"])
+        self.assertFalse(ran)
+        self.assertEqual(record, case["expected"]["conforming_record"]["record"])
+        self.assertNotEqual(record, recorded)
+
+    def test_the_new_record_digests_recompute_with_stdlib_and_rfc8785(self):
+        case = self.case()
+        inputs = case["inputs"]
+        conforming = case["expected"]["conforming_record"]
+        pairs = (
+            (inputs["recorded_attempt"], inputs["recorded_attempt_canonical_utf8"], inputs["recorded_attempt_digest"]),
+            (conforming["record"], conforming["record_canonical_utf8"], conforming["record_digest"]),
+        )
+        try:
+            import rfc8785
+        except ImportError:
+            rfc8785 = None
+        for record, text, expected in pairs:
+            hand = "{" + ",".join(
+                json.dumps(k) + ":" + ("null" if record[k] is None else json.dumps(record[k], ensure_ascii=False))
+                for k in sorted(record)
+            ) + "}"
+            self.assertEqual(hand, text)
+            self.assertEqual("sha256:" + hashlib.sha256(hand.encode("utf-8")).hexdigest(), expected)
+            self.assertEqual(_jcs_bytes(record), text.encode("utf-8"))
+            if rfc8785 is not None:
+                self.assertEqual(rfc8785.dumps(record), text.encode("utf-8"))
 
 
 if __name__ == "__main__":

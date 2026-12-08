@@ -81,6 +81,8 @@ A success record that carries the approved value only in `presented_digest`, wit
 
 [`conformance/shared-run/`](conformance/shared-run/) publishes the worked-example cases (att-0000, att-0001, att-0002, att-0003, rb-0001) and the three byte-level negatives, with the expected verdicts fixed in the case files before either side runs. `run_reference.py` runs this reference against those files and fills the reference column of `RESULTS.md`. v5 changed the expected values of att-0000 and rb-0001 from the v4 shared run. Both sides reran them for v5, the reference at `af3d63b` and AMEP at `5c7d795` (tag `cosai-401-shared-run-2`), and the AMEP column was filled by Staford's [PR #4](https://github.com/nimadflow/action-bound-approval-ref/pull/4). All eight v5 cases match on both sides. Divergences are listed as found.
 
+A ninth case, `neg-insertion-order-fail-open`, is the fail-open gateway variant of `neg-insertion-order` proposed by @stafordtituss. It is published with its expected verdict before AMEP runs it, so its AMEP cell is `pending`.
+
 R2.7.5 is a label only, and there are no keys in this repository. att-0000 uses that label. R3.4, R4.4, and R5 are not implemented.
 
 ## How the log works

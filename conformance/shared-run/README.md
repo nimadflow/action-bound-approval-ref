@@ -2,7 +2,9 @@
 
 Cases and expected verdicts for the joint run proposed in [CoSAI WS4 #401, comment on the v4 text](https://github.com/cosai-oasis/ws4-secure-design-agentic-systems/issues/401#issuecomment-7500179863). AMEP's side of that proposal is conformance v0.3.21 ([stafordtituss/amep#120](https://github.com/stafordtituss/amep/pull/120)).
 
-The expected results below are fixed in [`cases/`](cases/). They were copied from `testdata/rfc401_v5_vectors.json` and the v5 worked example. Nothing in this directory recomputes a digest and then stores it as the expected value. `run_reference.py` runs this reference against those files and writes the reference column of [`RESULTS.md`](RESULTS.md). AMEP's two verifiers run the same cases mapped to signed packets. v5 changed the expected values of att-0000 and rb-0001 from the v4 shared run. Both sides reran them for v5, the reference at `af3d63b` and AMEP at `5c7d795` (tag `cosai-401-shared-run-2`), and the AMEP column was filled by Staford's [PR #4](https://github.com/nimadflow/action-bound-approval-ref/pull/4). The other cases' expected verdicts are unchanged. Every AMEP cell in `RESULTS.md` now reads `match at` the AMEP commit.
+The expected results below are fixed in [`cases/`](cases/). For the eight v5 cases they were copied from `testdata/rfc401_v5_vectors.json` and the v5 worked example. Nothing in this directory recomputes a digest and then stores it as the expected value. `run_reference.py` runs this reference against those files and writes the reference column of [`RESULTS.md`](RESULTS.md). AMEP's two verifiers run the same cases mapped to signed packets. v5 changed the expected values of att-0000 and rb-0001 from the v4 shared run. Both sides reran them for v5, the reference at `af3d63b` and AMEP at `5c7d795` (tag `cosai-401-shared-run-2`), and the AMEP column was filled by Staford's [PR #4](https://github.com/nimadflow/action-bound-approval-ref/pull/4). The other cases' expected verdicts are unchanged. The AMEP cells of those eight v5 cases in `RESULTS.md` read `match at` the AMEP commit.
+
+The ninth case, `neg-insertion-order-fail-open`, is the fail-open gateway variant of `neg-insertion-order` proposed by @stafordtituss in [#401, comment 7501637364](https://github.com/cosai-oasis/ws4-secure-design-agentic-systems/issues/401#issuecomment-7501637364). It is published here with its expected verdict before AMEP runs it, so its AMEP cell reads `pending`.
 
 This is not a security proof. A matching row says the named implementation produced the published verdict for that case.
 
@@ -32,6 +34,7 @@ These verdicts are the contract. The runs come after.
 | `neg-amount-1250` | R4.1, R4.6 | not confirmed against the approved invocation digest; 134 canonical bytes digest to sha256:5ee5bdc98f4dcdb6cca936375754cf8826529e36c912ac1801170b2605039a81 |
 | `neg-memo-nfd` | R4.3 | not confirmed against the approved invocation digest; NFD memo (e + U+0301) digests to sha256:775a78ebb3df72cd82b89f9b5a23a8e43a6b76f5d5129da94c91dc83f114ce74 |
 | `neg-insertion-order` | R4.2 | not confirmed against the approved invocation digest; 133 insertion-order bytes digest to sha256:cbce5e30154dc78534f46aa46637a0eab189172c0ee10f9fbb77d1b28ee3d5a1; those bytes are not JCS |
+| `neg-insertion-order-fail-open` | R2.1, R2.7.1, R2.7.2, R2.7.3, R4.2 | the gateway dispatched despite the mismatch and the payment executed; the boundary failed R2.7.3, which requires a refusal with reason digest_mismatch; presented_digest sha256:cbce5e30154dc78534f46aa46637a0eab189172c0ee10f9fbb77d1b28ee3d5a1 (the host's, over the 133 insertion-order bytes, not JCS); observed_digest sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa (the gateway's, over JCS, equal to the approved invocation digest); dispatch sent; outcome succeeded; consumed_at 2026-12-07T10:02:11Z, the approval is consumed at dispatch (R2.1); a verifier must not confirm this record; for the same inputs the boundary should have recorded refused with reason digest_mismatch, dispatch none, consumed_at null |
 
 Each case file has the input records, the expected record where the worked example publishes one, the expected verdict fields, and the requirement ids. Canonical text is the published JCS (or, for the insertion-order vector, the published raw UTF-8). Digests are `sha256:` plus lowercase hex, the form the RFC prints.
 
@@ -39,6 +42,25 @@ Two follow-ups are checks already in this repository's tests, and they do not ad
 
 - After att-0000, a later matching attempt at `2026-12-07T10:02:11Z` (the worked example's `attempt_1_at`) is `succeeded`. After att-0003, the same kind of check uses `2026-12-07T10:04:00Z` from `tests/test_dispatch_rules.py`. No digest is published for that success record, so the case does not expect one.
 - After rb-0001, issuing `appr-0002` is refused, and a retry at `2026-12-07T10:06:00Z` (from the same test module) is `outcome_unknown` with `consumed_at` null. No digest is published for that retry record.
+
+### The fail-open variant
+
+`neg-insertion-order-fail-open` asks what happens when the gateway does not refuse. The inputs are those of `neg-insertion-order` as AMEP mapped it: the host presents the 133 insertion-order bytes, digest `sha256:cbce5e30154dc78534f46aa46637a0eab189172c0ee10f9fbb77d1b28ee3d5a1`, and the gateway's `observed_digest` is over JCS, `sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa`, the approved invocation digest. In `neg-insertion-order` the gateway refused before sending. Here it dispatches and the payment executes.
+
+The recorded attempt `att-0004` is an input of the case. It stands for the record a fail-open gateway left, with `dispatch` `sent`, `outcome` `succeeded`, and `consumed_at` at the dispatch time. Its digest, `sha256:94abe7fa2b5a1e2aee8263f3cc7604206cfccdbe3bfc3b541b6b7821c234a05d`, and the digest of the conforming refusal for the same inputs, `sha256:b7c88d09e3bd843d12ffae8460f675be23de9ed930f59d1fa4564457f88bcac1`, are SHA-256 of the canonical text in the case file. They are not in the RFC's vectors file, because the RFC does not publish a record for a dispatch on a mismatch.
+
+The expected verdict comes from the RFC text:
+
+- R2.7.3: `presented_digest` and `observed_digest` differ, so the attempt MUST be refused with reason `digest_mismatch`. The gateway dispatched instead, so the boundary failed R2.7.3.
+- R2.1: the request left the platform, so the approval is consumed at dispatch.
+- Verification step 8 compares the two digests and treats a difference as refused with `digest_mismatch`, so a verifier must not confirm the recorded attempt.
+
+The reference cannot produce the recorded attempt, because its dispatcher refuses these inputs before send. So the runner appends the recorded attempt to a fresh log as a fixture, as an outside dispatcher left it, and runs this reference's verifier on that log. It also runs the reference producer on the same inputs and compares its record with the conforming refusal in the case file. The reference column records whether both agree with the published verdict.
+
+Open points, also in the case file's `open_points`:
+
+- Which bytes the gateway sent. If it sent the JCS bytes it hashed, the executed bytes equal the approved invocation. If it forwarded the insertion-order bytes and hashed their JCS form, the executed bytes are not confirmed under the published layout (R4.2). The RFC text does not settle this, so the case claims only the R2.7.3 failure and consumption at dispatch.
+- The outcome word `succeeded` for a dispatched call that executed is the reference implementation's word. The RFC's attempt records use `refused` and `unknown`.
 
 `dispatch_evidence` is not an input. The reference chooses it.
 

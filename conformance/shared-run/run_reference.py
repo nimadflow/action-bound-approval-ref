@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
 from aba_ref import __version__
-from aba_ref.approval import ApprovalError, ToolError, attempt, issue_approval, read_back
+from aba_ref.approval import ApprovalError, ToolError, attempt, issue_approval, read_back, replay
 from aba_ref.canonicalize import canonical_bytes, digest, digest_bytes
 from aba_ref.log import AppendOnlyLog
 from aba_ref.verify import check_invocation, check_raw_bytes, verify_log
@@ -362,12 +362,135 @@ def run_byte(case: dict) -> list[str]:
     return [f"unknown byte form {inputs.get('form')!r}"]
 
 
+def _fixture_append(log: AppendOnlyLog, kind: str, record: dict) -> None:
+    """Append a record as an outside dispatcher left it.
+
+    The reference producer (attempt) refuses a presented/observed mismatch before
+    send, so it cannot write a fail-open record. This fixture writes the record
+    the case file supplies into the log, chained like any other entry, so the
+    reference verifier can judge it. It is only used for kind fail_open_dispatch.
+    """
+    with log.transaction() as tx:
+        tx.append(kind, record)
+
+
+def run_fail_open(case: dict) -> list[str]:
+    """A fail-open gateway variant: the recorded dispatch is an input, and the verdict is the verifier's."""
+    findings: list[str] = []
+    inputs = case["inputs"]
+    expected = case["expected"]
+    verdict = expected["verdict"]
+    approved = inputs["approved_invocation_digest"]
+    _check_published_digest(findings, "approved invocation", inputs["approved_invocation_canonical_utf8"], approved)
+    if canonical_bytes(inputs["approved_invocation"]) != inputs["approved_invocation_canonical_utf8"].encode("utf-8"):
+        findings.append("approved invocation canonical bytes differ from the published text")
+
+    host_text = inputs["host_presented_bytes_utf8"]
+    host_raw = host_text.encode("utf-8")
+    _check_published_digest(findings, "host presented bytes", host_text, inputs["host_presented_digest"])
+    if len(host_raw) != inputs["host_presented_bytes_length"]:
+        findings.append(f"host presented byte length is {len(host_raw)}, expected {inputs['host_presented_bytes_length']}")
+    host_ok, host_digest = check_raw_bytes(host_raw, approved)
+    if host_digest != inputs["host_presented_digest"]:
+        findings.append(f"reference digest of the host presented bytes is {host_digest}")
+    if host_ok:
+        findings.append("the host presented bytes confirm the approved digest")
+    if canonical_bytes(json.loads(host_text)) == host_raw:
+        findings.append("the host presented bytes are JCS")
+    if inputs["gateway_observed"]["digest"] != approved:
+        findings.append("gateway observed digest is not the approved invocation digest")
+
+    recorded = inputs["recorded_attempt"]
+    _check_published_digest(
+        findings, "recorded attempt", inputs["recorded_attempt_canonical_utf8"], inputs["recorded_attempt_digest"])
+    if canonical_bytes(recorded) != inputs["recorded_attempt_canonical_utf8"].encode("utf-8"):
+        findings.append("recorded attempt canonical bytes differ from the published text")
+    if recorded.get("presented_digest") != inputs["host_presented_digest"]:
+        findings.append("recorded presented_digest is not the digest of the host presented bytes")
+    if recorded.get("observed_digest") != inputs["gateway_observed"]["digest"]:
+        findings.append("recorded observed_digest is not the gateway observed digest")
+    for key, value in expected["recorded_attempt"].items():
+        if recorded.get(key) != value:
+            findings.append(f"recorded attempt {key} is {recorded.get(key)!r}, expected {value!r}")
+
+    conforming = expected["conforming_record"]
+    _check_published_digest(
+        findings, "conforming record", conforming["record_canonical_utf8"], conforming["record_digest"])
+
+    # 1. The verifier judges the recorded fail-open attempt.
+    with tempfile.TemporaryDirectory() as tmp:
+        log = AppendOnlyLog(str(Path(tmp) / "log.jsonl"))
+        _issue(log, inputs)
+        _fixture_append(log, "attempt", recorded)
+        entries = log.entries()
+        if len(entries) != 2 or entries[-1]["record"] != recorded:
+            findings.append("the fixture log does not end with the recorded attempt")
+        if entries[-1]["record_digest"] != inputs["recorded_attempt_digest"]:
+            findings.append(f"fixture record_digest is {entries[-1]['record_digest']}")
+        report = verify_log(entries)
+        if report.confirmed != verdict["recorded_attempt_confirmed"]:
+            findings.append(
+                f"verifier confirms the recorded attempt: {report.confirmed}, "
+                f"expected {verdict['recorded_attempt_confirmed']}")
+        approval_id = inputs["issue"]["approval_id"]
+        consumed = approval_id in replay(entries).consumed
+        if consumed != verdict["approval_consumed"]:
+            findings.append(f"approval consumed is {consumed}, expected {verdict['approval_consumed']}")
+        if not report.confirmed and not any("R2.7.3" in item for item in report.findings):
+            findings.append(f"the verifier's findings do not name R2.7.3: {report.findings}")
+        later = verdict["retry_after_recorded_attempt"]
+        retry, ran = _run_attempt(log, {
+            "invocation": inputs["approved_invocation"],
+            "attempted_at": later["attempted_at"],
+            "executor": "must_not_run",
+            "approval_id": approval_id,
+        }, inputs["job_id"], inputs["session_id"])
+        if ran:
+            findings.append("a later attempt called the executor")
+        for key in ("outcome", "reason", "dispatch", "consumed_at"):
+            if retry.get(key) != later[key]:
+                findings.append(f"later attempt {key} is {retry.get(key)!r}, expected {later[key]!r}")
+
+    # 2. The reference producer, given the same inputs, must refuse before send.
+    with tempfile.TemporaryDirectory() as tmp:
+        log = AppendOnlyLog(str(Path(tmp) / "log.jsonl"))
+        _issue(log, inputs)
+        record, ran = _run_attempt(log, {
+            "invocation": inputs["approved_invocation"],
+            "attempted_at": recorded["attempted_at"],
+            "attempt_id": recorded["attempt_id"],
+            "presented_digest": inputs["host_presented_digest"],
+            "executor": "must_not_run",
+        }, inputs["job_id"], inputs["session_id"])
+        _check_record(
+            findings, "reference producer", record, conforming["record"],
+            conforming["record_canonical_utf8"], conforming["record_digest"],
+        )
+        if ran != verdict["reference_producer_executor_called"]:
+            findings.append(f"reference producer executor_called is {ran}")
+        checks = {
+            "outcome": verdict["conforming_outcome"],
+            "reason": verdict["conforming_reason"],
+            "dispatch": verdict["conforming_dispatch"],
+            "consumed_at": verdict["conforming_consumed_at"],
+        }
+        for key, value in checks.items():
+            if record.get(key) != value:
+                findings.append(f"reference producer {key} is {record.get(key)!r}, expected {value!r}")
+        report = verify_log(log.entries())
+        if not report.confirmed:
+            findings.append(f"the reference producer's refusal log is not confirmed: {report.findings}")
+    return findings
+
+
 def run_case(case: dict) -> list[str]:
     kind = case["kind"]
     if kind == "timeline":
         return run_timeline(case)
     if kind == "byte_negative":
         return run_byte(case)
+    if kind == "fail_open_dispatch":
+        return run_fail_open(case)
     return [f"unknown kind {kind!r}"]
 
 
