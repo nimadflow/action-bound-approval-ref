@@ -36,6 +36,7 @@ SPECIAL_VERDICT_KEYS = frozenset({
     "log_confirmed",
     "log_length",
     "log_head",
+    "chain_entry_digests",
 })
 
 
@@ -90,6 +91,12 @@ def _run_attempt(log: AppendOnlyLog, step: dict, job_id: str, session_id: str) -
         kwargs["presented_digest"] = step["presented_digest"]
     if step.get("platform_refusal"):
         kwargs["platform_refusal"] = step["platform_refusal"]
+    if step.get("dispatcher_refusal"):
+        kwargs["dispatcher_refusal"] = step["dispatcher_refusal"]
+    if step.get("impact"):
+        kwargs["impact"] = step["impact"]
+    if step.get("evidence_operator"):
+        kwargs["evidence_operator"] = step["evidence_operator"]
     record = attempt(log, **kwargs)
     return record, called["n"] > 0
 
@@ -151,6 +158,12 @@ def _check_verdict(findings: list[str], record: dict, executor_called: bool | No
     if "log_head" in verdict and (not entries or entries[-1]["entry_digest"] != verdict["log_head"]):
         got = entries[-1]["entry_digest"] if entries else None
         findings.append(f"log head is {got}, expected {verdict['log_head']}")
+    if "chain_entry_digests" in verdict:
+        got_chain = [entry["entry_digest"] for entry in entries]
+        if got_chain != verdict["chain_entry_digests"]:
+            findings.append(
+                f"chain entry digests are {got_chain}, expected {verdict['chain_entry_digests']}"
+            )
     for key, value in verdict.items():
         if key in SPECIAL_VERDICT_KEYS:
             continue
@@ -406,8 +419,9 @@ def render_results(cases: list[dict], findings_by_id: dict[str, list[str]], sha:
         reference = f"{state} at `{sha}`{suffix}"
         requirements = ", ".join(case["requirements"])
         summary = case["expected"]["summary"].replace("|", "\\|")
+        amep = case.get("amep_column", "pending")
         lines.append(
-            f"| `{case['case_id']}` | {requirements} | {summary} | {reference} | pending |"
+            f"| `{case['case_id']}` | {requirements} | {summary} | {reference} | {amep} |"
         )
         if findings:
             mismatches.append((case["case_id"], findings))
@@ -436,12 +450,15 @@ def render_results(cases: list[dict], findings_by_id: dict[str, list[str]], sha:
             "against the published verdicts, not a cross-implementation comparison."
         )
     else:
-        lines.append("None found.")
+        lines.append("None found in this reference run.")
         lines.append("")
         lines.append(
-            "The reference matched every published verdict. AMEP has not run these cases in this table, "
-            "so no cross-implementation divergence is recorded. When that side reports a commit, "
-            "replace the pending column and list any disagreement here as found."
+            "The reference matched every published verdict. att-0000 and rb-0001 are marked "
+            "`needs rerun` because v5 changed their expected values from the v4 shared run "
+            "(reference commit `06808c754ef5377c6ecf7491cd636f8ed611d40b`): att-0000 is now the "
+            "dispatcher's refusal, and the five-entry head moved with it. The other cases' expected "
+            "verdicts are unchanged. Their AMEP column stays pending for Staford's own results PR. "
+            "This table does not copy the v4 AMEP column."
         )
     lines.append("")
     return "\n".join(lines)

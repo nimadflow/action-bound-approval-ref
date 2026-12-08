@@ -200,12 +200,88 @@ class HighImpactEvidence(LogCase):
 
     def test_high_impact_no_dispatch_signed_by_another_operator_does_not_consume(self):
         self.issue()
-        rec = self.attempt(now=EX["attempt_0_at"], platform_refusal="schema_validation",
+        rec = self.attempt(now=EX["attempt_0_at"], dispatcher_refusal="schema_validation",
                            impact="high", evidence_operator="other_operator")
         self.assertEqual((rec["outcome"], rec["reason"], rec["consumed_at"], rec["evidence_operator"]),
                          ("refused", "schema_validation", None, "other_operator"))
+        self.assertEqual(rec["dispatch_evidence"], "dispatcher_refused_before_send")
+        self.assertEqual(rec["observed_digest"], D["invocation"])
         self.assertEqual(self.attempt(now=EX["attempt_1_at"])["outcome"], "succeeded")
         self.assertTrue(verify_log(self.log.entries()).confirmed, verify_log(self.log.entries()).findings)
+
+    def test_host_recorded_high_impact_refusal_consumes_and_dispatcher_recorded_does_not(self):
+        """R2.7.4 and R2.7.5. The host's own no-dispatch record is not positive evidence.
+
+        A high-impact refusal the agent host records is outcome unknown and the
+        approval stays consumed, so the later attempt is a second use. The same
+        refusal recorded by the dispatcher, attributed to another operator,
+        consumes nothing and the approval can be reused.
+        """
+        import os
+
+        from aba_ref.approval import attempt as attempt_call
+        from aba_ref.approval import issue_approval
+        from aba_ref.log import AppendOnlyLog
+
+        self.issue()
+        host = self.attempt(now=EX["attempt_0_at"], platform_refusal="schema_validation",
+                            impact="high", evidence_operator="agent_host")
+        self.assertEqual(host["outcome"], "unknown")
+        self.assertEqual(host["dispatch"], "unshown")
+        self.assertEqual(host["error"], "no_independent_operator")
+        self.assertEqual(host["consumed_at"], EX["attempt_0_at"])
+        self.assertEqual(host["evidence_operator"], "agent_host")
+        self.assertNotIn("dispatch_evidence", host)
+        self.assertNotIn("observed_digest", host)
+        follow = self.attempt(now=EX["attempt_1_at"])
+        self.assertEqual(follow["reason"], "outcome_unknown")
+        self.assertIsNone(follow["consumed_at"])
+        self.assertTrue(verify_log(self.log.entries()).confirmed, verify_log(self.log.entries()).findings)
+
+        # The host wrote the evidence. Another operator's label on that record
+        # still does not show that nothing left (R2.7.4).
+        labeled = AppendOnlyLog(os.path.join(self._tmp.name, "host-labeled.jsonl"))
+        issue_approval(
+            labeled, invocation=INV, approver=EX["approval"]["approver"],
+            approver_channel=EX["approval"]["approver_channel"], job_id=EX["job_id"],
+            session_id=EX["session_id"], approval_id=EX["approval"]["approval_id"],
+            issued_at=EX["approval"]["issued_at"], expires_at=EX["approval"]["expires_at"],
+            bound_fields=EX["approval"]["bound_fields"])
+        host_label = attempt_call(
+            labeled, approval_id=EX["approval"]["approval_id"], invocation=INV,
+            job_id=EX["job_id"], session_id=EX["session_id"], executor=lambda _inv: None,
+            now=EX["attempt_0_at"], platform_refusal="schema_validation",
+            impact="high", evidence_operator="other_operator")
+        self.assertEqual(host_label["outcome"], "unknown")
+        self.assertEqual(host_label["consumed_at"], EX["attempt_0_at"])
+        self.assertEqual(host_label["evidence_operator"], "agent_host")
+
+        fresh = AppendOnlyLog(os.path.join(self._tmp.name, "dispatcher.jsonl"))
+        issue_approval(
+            fresh, invocation=INV, approver=EX["approval"]["approver"],
+            approver_channel=EX["approval"]["approver_channel"], job_id=EX["job_id"],
+            session_id=EX["session_id"], approval_id=EX["approval"]["approval_id"],
+            issued_at=EX["approval"]["issued_at"], expires_at=EX["approval"]["expires_at"],
+            bound_fields=EX["approval"]["bound_fields"])
+        dispatched = attempt_call(
+            fresh, approval_id=EX["approval"]["approval_id"], invocation=INV,
+            job_id=EX["job_id"], session_id=EX["session_id"], executor=lambda _inv: None,
+            now=EX["attempt_0_at"], dispatcher_refusal="schema_validation",
+            impact="high", evidence_operator="other_operator")
+        self.assertEqual(dispatched["outcome"], "refused")
+        self.assertIsNone(dispatched["consumed_at"])
+        self.assertEqual(dispatched["dispatch"], "none")
+        self.assertEqual(dispatched["dispatch_evidence"], "dispatcher_refused_before_send")
+        self.assertEqual(dispatched["observed_digest"], D["invocation"])
+        self.assertEqual(dispatched["presented_digest"], D["invocation"])
+        self.assertEqual(dispatched["evidence_operator"], "other_operator")
+        self.assertNotEqual(dispatched["evidence_operator"], "agent_host")
+        reused = attempt_call(
+            fresh, approval_id=EX["approval"]["approval_id"], invocation=INV,
+            job_id=EX["job_id"], session_id=EX["session_id"], executor=lambda _inv: None,
+            now=EX["attempt_1_at"])
+        self.assertEqual(reused["outcome"], "succeeded")
+        self.assertTrue(verify_log(fresh.entries()).confirmed, verify_log(fresh.entries()).findings)
 
     def test_high_impact_not_executed_follows_the_same_split(self):
         self.issue()
@@ -229,17 +305,23 @@ class HighImpactEvidence(LogCase):
 
     def test_forged_high_impact_refusal_without_another_operator_is_not_confirmed(self):
         approval = self.issue()
-        forged = dict(RECORDS["att_0000"], impact="high")
+        forged = dict(RECORDS["att_0000"], evidence_operator="agent_host")
         report = verify_log(forged_log(("approval", approval), ("attempt", forged)))
         self.assertFalse(report.confirmed)
 
-    def test_worked_example_records_have_no_operator_field_and_still_confirm(self):
+    def test_worked_example_names_the_dispatcher_operator_only_on_att_0000(self):
         self.issue()
-        self.attempt(now=EX["attempt_0_at"], platform_refusal="schema_validation")
+        self.attempt(now=EX["attempt_0_at"], dispatcher_refusal="schema_validation",
+                     impact="high", evidence_operator="other_operator")
         self.attempt(executor=timeout_tool, now=EX["attempt_1_at"])
         self.attempt(now=EX["attempt_2_at"])
         self.read_back()
-        self.assertNotIn("evidence_operator", json_of(self.log))
+        records = [entry["record"] for entry in self.log.entries()]
+        self.assertEqual(records[1]["evidence_operator"], "other_operator")
+        self.assertEqual(records[1]["impact"], "high")
+        self.assertNotIn("evidence_operator", records[0])
+        for record in records[2:]:
+            self.assertNotIn("evidence_operator", record)
         self.assertTrue(verify_log(self.log.entries()).confirmed, verify_log(self.log.entries()).findings)
 
 

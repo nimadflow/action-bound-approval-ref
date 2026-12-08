@@ -2,7 +2,7 @@
 
 Cases and expected verdicts for the joint run proposed in [CoSAI WS4 #401, comment on the v4 text](https://github.com/cosai-oasis/ws4-secure-design-agentic-systems/issues/401#issuecomment-7500179863). AMEP's side of that proposal is conformance v0.3.21 ([stafordtituss/amep#120](https://github.com/stafordtituss/amep/pull/120)).
 
-The expected results below are fixed in [`cases/`](cases/). They were copied from `testdata/rfc401_v4_vectors.json` and the v4 worked example. Nothing in this directory recomputes a digest and then stores it as the expected value. `run_reference.py` runs this reference against those files and writes the reference column of [`RESULTS.md`](RESULTS.md). AMEP's two verifiers run the same cases mapped to signed packets. That column stays `pending` until AMEP reports the commit it ran.
+The expected results below are fixed in [`cases/`](cases/). They were copied from `testdata/rfc401_v5_vectors.json` and the v5 worked example. Nothing in this directory recomputes a digest and then stores it as the expected value. `run_reference.py` runs this reference against those files and writes the reference column of [`RESULTS.md`](RESULTS.md). AMEP's two verifiers run the same cases mapped to signed packets. att-0000 and rb-0001 changed from the v4 shared run, so their AMEP column is `needs rerun`. The other cases' expected verdicts are unchanged, and that column stays `pending` for Staford's own results.
 
 This is not a security proof. A matching row says the named implementation produced the published verdict for that case.
 
@@ -11,12 +11,12 @@ This is not a security proof. A matching row says the named implementation produ
 Honest limits, including for a green reference column:
 
 - R2.4, R2.6, and R2.7.1 through R2.7.4 are what these timeline cases exercise.
-- **R2.7.5 is a label only.** `impact` and `evidence_operator` are strings. This repository has no keys, and the worked example has no operator field, so these cases do not exercise R2.7.5.
+- **R2.7.5 is a label only.** `impact` and `evidence_operator` are strings. This repository has no keys. att-0000 sets `impact` to `high` and `evidence_operator` to `other_operator`, the label for the dispatching party's operator. `agent_host` is the label for the agent host. There is no signature.
 - **R3.4 is not implemented.** There is no target principal or account scope on the approval.
 - **R4.4 is not implemented.** Only `digest_scope: "full"` is accepted. There is no subset digest.
 - **R5 is not implemented.** The consumption store and the policy gate are ordinary functions in this process. There is no boundary the model cannot write.
 
-att-0000 and att-0002 omit `observed_digest`. v4 left those v3 records unchanged. att-0001 and att-0003 carry it. att-0003 is a separate fresh copy of `appr-0001`. It is not a line in the five-entry log, and it is not after rb-0001.
+att-0000 carries `observed_digest` and `presented_digest`. The dispatcher wrote them over the bytes it was about to send. att-0002 still omits `observed_digest`. att-0001 and att-0003 carry `observed_digest`. att-0003 is a separate fresh copy of `appr-0001`. It is not a line in the five-entry log, and it is not after rb-0001.
 
 ## Cases and expected results
 
@@ -24,11 +24,11 @@ These verdicts are the contract. The runs come after.
 
 | Case | Requirements | Expected verdict |
 |---|---|---|
-| `att-0000` | R2.4.1, R2.2, R2.3 | refused before send (schema_validation); dispatch none; consumed_at null; observed_digest omitted; the approval is not consumed |
+| `att-0000` | R2.4.1, R2.2, R2.3, R2.7.1, R2.7.2, R2.7.4, R2.7.5 | refused before send by the dispatcher (schema_validation); dispatch none; consumed_at null; observed_digest sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa; presented_digest the same; evidence_operator other_operator (the dispatcher's operator); the approval is not consumed |
 | `att-0001` | R2.1, R2.4.2, R2.5, R2.7.1, R2.7.2 | dispatched, then upstream_timeout; outcome unknown; consumed_at 2026-12-07T10:02:11Z; observed_digest sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa |
 | `att-0002` | R2.4.4, R2.2, R2.3 | refused while the outcome is unknown; reason outcome_unknown; dispatch none; consumed_at null; observed_digest omitted |
 | `att-0003` | R2.7.1, R2.7.2, R2.7.3, R2.7.4, R2.4.1 | refused before send as digest_mismatch; presented_digest sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa; observed_digest sha256:5ee5bdc98f4dcdb6cca936375754cf8826529e36c912ac1801170b2605039a81 (amount 1250.00, 134 bytes); consumed_at null; nothing executed |
-| `rb-0001` | R2.6.1, R2.6.4, R2.4.3 | inconclusive read-back appended without editing att-0001; the action stays blocked; five-entry log head sha256:10f2532afcd8a949cbe40a68bacd2a222213b7fb3cf43e1eb85845f1f97a1027 |
+| `rb-0001` | R2.6.1, R2.6.4, R2.4.3 | inconclusive read-back appended without editing att-0001; the action stays blocked; five-entry log head sha256:98df064ed7c779d7347ba88c9835b747f650283602503bbf167ff31a2f811b8d |
 | `neg-amount-1250` | R4.1, R4.6 | not confirmed against the approved invocation digest; 134 canonical bytes digest to sha256:5ee5bdc98f4dcdb6cca936375754cf8826529e36c912ac1801170b2605039a81 |
 | `neg-memo-nfd` | R4.3 | not confirmed against the approved invocation digest; NFD memo (e + U+0301) digests to sha256:775a78ebb3df72cd82b89f9b5a23a8e43a6b76f5d5129da94c91dc83f114ce74 |
 | `neg-insertion-order` | R4.2 | not confirmed against the approved invocation digest; 133 insertion-order bytes digest to sha256:cbce5e30154dc78534f46aa46637a0eab189172c0ee10f9fbb77d1b28ee3d5a1; those bytes are not JCS |
@@ -41,6 +41,8 @@ Two follow-ups are checks already in this repository's tests, and they do not ad
 - After rb-0001, issuing `appr-0002` is refused, and a retry at `2026-12-07T10:06:00Z` (from the same test module) is `outcome_unknown` with `consumed_at` null. No digest is published for that retry record.
 
 `dispatch_evidence` is not an input. The reference chooses it.
+
+v4 att-0000 was `platform_refused_before_send` with no `observed_digest`, record digest `sha256:7093d0e94e2cd6f9fc575a21a813ee6cc5eb9e88bb01a7cb858175c91057d0ee`, and the five-entry head was `sha256:10f2532afcd8a949cbe40a68bacd2a222213b7fb3cf43e1eb85845f1f97a1027`. Those bytes are the host's own record of the refusal. R2.7.4 and R2.7.5 are unchanged. v5 has the dispatcher record att-0000 instead. The old values are in each changed case's `v4` object and in `testdata/rfc401_v4_vectors.json`.
 
 ## Who runs what
 

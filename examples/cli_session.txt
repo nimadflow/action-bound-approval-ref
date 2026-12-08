@@ -11,14 +11,17 @@ invocation_digest: sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d6
 record digest:     sha256:2fe88dafcb4b3a72ac93bf3b7db4a7b1efc1e1b327d5b009ec8b7b2e8144682b
 exit=0
 
-$ aba-ref attempt --log log.jsonl --invocation invocation.json --approval-id appr-0001 --job job-7f3a --session sess-2210 --simulate schema-refusal --now 2026-12-07T10:01:50Z
+$ aba-ref attempt --log log.jsonl --invocation invocation.json --approval-id appr-0001 --job job-7f3a --session sess-2210 --simulate schema-refusal --now 2026-12-07T10:01:50Z --impact high --evidence-operator other_operator
 (stub executor: no real side effect happens in this reference)
 attempt:     att-0000  outcome: refused  dispatch: none
 consumed_at: None
 presented:   sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa
+observed:    sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa
 reason:      schema_validation
-evidence:    platform_refused_before_send
-record digest: sha256:7093d0e94e2cd6f9fc575a21a813ee6cc5eb9e88bb01a7cb858175c91057d0ee
+evidence:    dispatcher_refused_before_send
+impact:      high
+operator:    other_operator
+record digest: sha256:badfb3ced4911d06ed1932a531e733081281490369a214c7aa801228ec822071
 exit=3
 
 $ aba-ref attempt --log log.jsonl --invocation invocation.json --approval-id appr-0001 --job job-7f3a --session sess-2210 --simulate timeout --now 2026-12-07T10:02:11Z
@@ -48,26 +51,26 @@ exit=0
 
 $ aba-ref head log.jsonl
 entries: 5
-head:    sha256:10f2532afcd8a949cbe40a68bacd2a222213b7fb3cf43e1eb85845f1f97a1027
+head:    sha256:98df064ed7c779d7347ba88c9835b747f650283602503bbf167ff31a2f811b8d
 exit=0
 
 $ aba-ref verify log.jsonl --invocation invocation.json --approval-id appr-0001
 entries: 5
-head:    sha256:10f2532afcd8a949cbe40a68bacd2a222213b7fb3cf43e1eb85845f1f97a1027
+head:    sha256:98df064ed7c779d7347ba88c9835b747f650283602503bbf167ff31a2f811b8d
 note:    truncation NOT checked: no external head digest or length was supplied (RFC R1.3, AER-1 §13)
 note:    invocation matches the approved digest (sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa)
 RESULT:  confirmed
 exit=0
 
-$ aba-ref verify log.jsonl --expect-head sha256:10f2532afcd8a949cbe40a68bacd2a222213b7fb3cf43e1eb85845f1f97a1027 --expect-length 5
+$ aba-ref verify log.jsonl --expect-head sha256:98df064ed7c779d7347ba88c9835b747f650283602503bbf167ff31a2f811b8d --expect-length 5
 entries: 5
-head:    sha256:10f2532afcd8a949cbe40a68bacd2a222213b7fb3cf43e1eb85845f1f97a1027
+head:    sha256:98df064ed7c779d7347ba88c9835b747f650283602503bbf167ff31a2f811b8d
 RESULT:  confirmed
 exit=0
 
 $ aba-ref verify log.jsonl --expect-length 4
 entries: 5
-head:    sha256:10f2532afcd8a949cbe40a68bacd2a222213b7fb3cf43e1eb85845f1f97a1027
+head:    sha256:98df064ed7c779d7347ba88c9835b747f650283602503bbf167ff31a2f811b8d
 FINDING: log has 5 entries, expected 4 (truncated or extended)
 RESULT:  not confirmed
 exit=1

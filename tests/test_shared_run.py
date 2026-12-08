@@ -17,14 +17,15 @@ ROOT = Path(__file__).resolve().parents[1]
 KIT = ROOT / "conformance" / "shared-run"
 README = KIT / "README.md"
 RESULTS = KIT / "RESULTS.md"
-VECTORS = json.loads((ROOT / "testdata" / "rfc401_v4_vectors.json").read_text(encoding="utf-8"))
+VECTORS = json.loads((ROOT / "testdata" / "rfc401_v5_vectors.json").read_text(encoding="utf-8"))
 
 DIGEST_RE = re.compile(r"sha256:[0-9a-f]{64}")
 CASE_ORDER = (
     "att-0000", "att-0001", "att-0002", "att-0003", "rb-0001",
     "neg-amount-1250", "neg-memo-nfd", "neg-insertion-order",
 )
-NOT_EXERCISED_HERE = {"R2.7.5", "R3.4", "R4.4", "R5", "R5.1", "R5.2"}
+NOT_EXERCISED_HERE = {"R3.4", "R4.4", "R5", "R5.1", "R5.2"}
+NEEDS_RERUN = {"att-0000", "rb-0001"}
 
 
 def _load_runner():
@@ -80,7 +81,7 @@ class SharedRunCases(unittest.TestCase):
             self.assertEqual(RUN.run_case(case), [], case["case_id"])
 
     def test_every_value_is_taken_from_the_vectors_file(self):
-        published = set(VECTORS["digests"].values())
+        published = set(VECTORS["digests"].values()) | set(VECTORS["v4_history"]["digests"].values())
         canonical = VECTORS["canonical"]
         records = VECTORS["example"]["records"]
         for case in self.cases():
@@ -183,18 +184,21 @@ class SharedRunCases(unittest.TestCase):
         for phrase in ("R2.7.5", "R3.4", "R4.4", "R5", "label", "pending"):
             self.assertIn(phrase, text)
 
-    def test_results_table_lists_every_case_and_leaves_amep_pending(self):
+    def test_results_table_lists_every_case_and_marks_changed_amep_cells(self):
         text = RESULTS.read_text(encoding="utf-8")
         self.assertIn("## Divergences", text)
         self.assertIn("## Who ran what", text)
+        self.assertIn("needs rerun", text)
         for case in self.cases():
             self.assertIn(f"`{case['case_id']}`", text)
             self.assertIn(case["expected"]["summary"], text)
         for line in text.splitlines():
             if line.startswith("| `"):
                 cells = [part.strip() for part in line.strip().strip("|").split("|")]
-                self.assertEqual(cells[-1], "pending", line)
-                self.assertIn(cells[0].strip("`"), CASE_ORDER)
+                case_id = cells[0].strip("`")
+                self.assertIn(case_id, CASE_ORDER)
+                expected = "needs rerun" if case_id in NEEDS_RERUN else "pending"
+                self.assertEqual(cells[-1], expected, line)
 
     def test_renderer_copies_published_summaries_and_records_a_mismatch_as_found(self):
         found = {case["case_id"]: [] for case in self.cases()}
@@ -203,14 +207,14 @@ class SharedRunCases(unittest.TestCase):
         for case in self.cases():
             self.assertIn(case["expected"]["summary"], text)
             self.assertIn(f"match at `{sha}`", text)
-        self.assertIn("None found.", text)
+        self.assertIn("None found in this reference run.", text)
         self.assertIn("| pending |", text)
         bad = dict(found)
         bad["att-0003"] = ["observed digest differed"]
         text = RUN.render_results(self.cases(), bad, "b" * 40, False, "2026-12-08T00:00:00Z")
         self.assertIn("observed digest differed", text)
         self.assertIn("mismatch at `" + ("b" * 40) + "`", text)
-        self.assertNotIn("None found.", text)
+        self.assertNotIn("None found in this reference run.", text)
         self.assertIn("| pending |", text)
 
     def test_main_writes_a_table_without_replacing_the_expected_verdicts(self):
@@ -224,7 +228,9 @@ class SharedRunCases(unittest.TestCase):
         for line in text.splitlines():
             if line.startswith("| `"):
                 cells = [part.strip() for part in line.strip().strip("|").split("|")]
-                self.assertEqual(cells[-1], "pending")
+                case_id = cells[0].strip("`")
+                expected = "needs rerun" if case_id in NEEDS_RERUN else "pending"
+                self.assertEqual(cells[-1], expected)
 
 
 if __name__ == "__main__":

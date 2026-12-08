@@ -18,7 +18,9 @@ test_high_impact_no_dispatch_signed_by_another_operator_does_not_consume (tests.
 test_high_impact_no_dispatch_without_another_operator_is_unknown_and_consumed (tests.test_dispatch_rules.HighImpactEvidence.test_high_impact_no_dispatch_without_another_operator_is_unknown_and_consumed) ... ok
 test_high_impact_not_executed_by_another_operator_leaves_the_approval_usable (tests.test_dispatch_rules.HighImpactEvidence.test_high_impact_not_executed_by_another_operator_leaves_the_approval_usable) ... ok
 test_high_impact_not_executed_follows_the_same_split (tests.test_dispatch_rules.HighImpactEvidence.test_high_impact_not_executed_follows_the_same_split) ... ok
-test_worked_example_records_have_no_operator_field_and_still_confirm (tests.test_dispatch_rules.HighImpactEvidence.test_worked_example_records_have_no_operator_field_and_still_confirm) ... ok
+test_host_recorded_high_impact_refusal_consumes_and_dispatcher_recorded_does_not (tests.test_dispatch_rules.HighImpactEvidence.test_host_recorded_high_impact_refusal_consumes_and_dispatcher_recorded_does_not)
+R2.7.4 and R2.7.5. The host's own no-dispatch record is not positive evidence. ... ok
+test_worked_example_names_the_dispatcher_operator_only_on_att_0000 (tests.test_dispatch_rules.HighImpactEvidence.test_worked_example_names_the_dispatcher_operator_only_on_att_0000) ... ok
 test_a_new_approval_in_another_job_is_allowed_while_this_job_is_unknown (tests.test_dispatch_rules.ReadBackAndUnknown.test_a_new_approval_in_another_job_is_allowed_while_this_job_is_unknown) ... ok
 test_confirmation_without_late_arrival_rejection_is_rejected (tests.test_dispatch_rules.ReadBackAndUnknown.test_confirmation_without_late_arrival_rejection_is_rejected) ... ok
 test_confirmed_readback_allows_a_new_approval_and_the_old_one_stays_spent (tests.test_dispatch_rules.ReadBackAndUnknown.test_confirmed_readback_allows_a_new_approval_and_the_old_one_stays_spent) ... ok
@@ -84,21 +86,23 @@ test_memo_in_nfd (tests.test_rfc_vectors.NegativeVectors.test_memo_in_nfd) ... o
 test_negatives_all_differ_from_invocation_and_from_each_other (tests.test_rfc_vectors.NegativeVectors.test_negatives_all_differ_from_invocation_and_from_each_other) ... ok
 test_no_unicode_normalization_anywhere (tests.test_rfc_vectors.NegativeVectors.test_no_unicode_normalization_anywhere) ... ok
 test_same_object_in_published_layout_does_confirm (tests.test_rfc_vectors.NegativeVectors.test_same_object_in_published_layout_does_confirm) ... ok
+test_chain_entry_digests_match_the_published_canonical_bytes (tests.test_rfc_vectors.PublishedBytes.test_chain_entry_digests_match_the_published_canonical_bytes) ... ok
 test_invocation_and_mismatch_lengths (tests.test_rfc_vectors.PublishedBytes.test_invocation_and_mismatch_lengths) ... ok
 test_jcs_reproduces_the_published_canonical_bytes (tests.test_rfc_vectors.PublishedBytes.test_jcs_reproduces_the_published_canonical_bytes) ... ok
 test_standard_library_sha256_matches_every_published_digest (tests.test_rfc_vectors.PublishedBytes.test_standard_library_sha256_matches_every_published_digest) ... ok
+test_v4_vectors_file_still_records_the_host_refusal (tests.test_rfc_vectors.PublishedBytes.test_v4_vectors_file_still_records_the_host_refusal) ... ok
 test_every_case_matches_its_expected_verdict (tests.test_shared_run.SharedRunCases.test_every_case_matches_its_expected_verdict) ... ok
 test_every_value_is_taken_from_the_vectors_file (tests.test_shared_run.SharedRunCases.test_every_value_is_taken_from_the_vectors_file) ... ok
 test_jcs_0_3_0_reproduces_the_published_bytes (tests.test_shared_run.SharedRunCases.test_jcs_0_3_0_reproduces_the_published_bytes) ... ok
 test_main_writes_a_table_without_replacing_the_expected_verdicts (tests.test_shared_run.SharedRunCases.test_main_writes_a_table_without_replacing_the_expected_verdicts) ... ok
 test_readme_publishes_the_expected_results_and_the_scope (tests.test_shared_run.SharedRunCases.test_readme_publishes_the_expected_results_and_the_scope) ... ok
 test_renderer_copies_published_summaries_and_records_a_mismatch_as_found (tests.test_shared_run.SharedRunCases.test_renderer_copies_published_summaries_and_records_a_mismatch_as_found) ... ok
-test_results_table_lists_every_case_and_leaves_amep_pending (tests.test_shared_run.SharedRunCases.test_results_table_lists_every_case_and_leaves_amep_pending) ... ok
+test_results_table_lists_every_case_and_marks_changed_amep_cells (tests.test_shared_run.SharedRunCases.test_results_table_lists_every_case_and_marks_changed_amep_cells) ... ok
 test_rfc8785_0_1_4_reproduces_the_published_bytes (tests.test_shared_run.SharedRunCases.test_rfc8785_0_1_4_reproduces_the_published_bytes) ... ok
 test_stdlib_sha256_of_the_published_canonical_text (tests.test_shared_run.SharedRunCases.test_stdlib_sha256_of_the_published_canonical_text) ... ok
 test_the_case_set_is_the_worked_example_and_the_three_negatives (tests.test_shared_run.SharedRunCases.test_the_case_set_is_the_worked_example_and_the_three_negatives) ... ok
 
 ----------------------------------------------------------------------
-Ran 99 tests in 0.186s
+Ran 102 tests in 0.201s
 
 OK (skipped=1)

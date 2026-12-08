@@ -14,9 +14,9 @@ from typing import Any
 
 from . import LAYOUT_LABEL
 from .approval import (
-    ABSENT, APPROVAL_KEYS, ATTEMPT_ID_RE, READBACK_ID_RE, READBACK_RESULTS, UNKNOWN_ERRORS,
-    ApprovalError, Decision, classify, digest_text_ok, parse_time, presend_record, readback_confirms_non_execution,
-    replay, sent_record,
+    ABSENT, APPROVAL_KEYS, ATTEMPT_ID_RE, EVIDENCE_DISPATCHER, READBACK_ID_RE, READBACK_RESULTS,
+    UNKNOWN_ERRORS, ApprovalError, Decision, classify, digest_text_ok, parse_time, presend_record,
+    readback_confirms_non_execution, replay, sent_record,
 )
 from .canonicalize import CanonicalizationError, digest, digest_bytes
 from .log import check_chain, head_of
@@ -172,7 +172,20 @@ def _check_attempt(state, record: dict, where: str, findings: list[str]) -> None
             return
     observed = record["observed_digest"] if "observed_digest" in record else ABSENT
     reason = record.get("reason")
-    platform = reason if reason == "schema_validation" else None
+    evidence_name = record.get("dispatch_evidence")
+    platform = None
+    dispatcher_refusal = None
+    if reason == "schema_validation":
+        # A dispatcher refusal carries dispatcher_refused_before_send, or, when
+        # R2.7.5 downgrades it, the observed digest and no evidence string.
+        # A host refusal omits observed_digest (platform_refused_before_send,
+        # or the same downgrade without that digest).
+        if evidence_name == EVIDENCE_DISPATCHER or (
+            evidence_name is None and record.get("outcome") == "unknown" and "observed_digest" in record
+        ):
+            dispatcher_refusal = "schema_validation"
+        else:
+            platform = "schema_validation"
     statement = "not_executed" if record.get("outcome") == "not_executed" or reason == "not_executed" else None
     impact = record["impact"] if "impact" in record else None
     operator = record["evidence_operator"] if "evidence_operator" in record else None
@@ -188,7 +201,8 @@ def _check_attempt(state, record: dict, where: str, findings: list[str]) -> None
             blocked=record["approval_id"] in state.blocked, job_id=record["job_id"],
             session_id=record["session_id"], presented_digest=record["presented_digest"],
             observed_digest=observed, attempted_at=record["attempted_at"],
-            platform_refusal=platform, impact=impact, evidence_operator=operator, statement=statement,
+            platform_refusal=platform, dispatcher_refusal=dispatcher_refusal,
+            impact=impact, evidence_operator=operator, statement=statement,
         )
     except (KeyError, TypeError, ApprovalError) as exc:
         findings.append(f"{where}: cannot evaluate this attempt against its approval ({exc!r})")

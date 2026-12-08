@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aba-ref"
-version = "0.2.0"
-description = "Reference implementation of action-bound one-time approval (CoSAI WS4 #401 v4 record rules). Not a security proof."
+version = "0.3.0"
+description = "Reference implementation of action-bound one-time approval (CoSAI WS4 #401 v4 rules, v5 worked example). Not a security proof."
 readme = "README.md"
 requires-python = ">=3.9"
 license = {text = "Apache-2.0"}

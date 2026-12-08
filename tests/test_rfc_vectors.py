@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""RFC #401 v4 worked example. Digests are SHA-256 of the published canonical bytes.
+"""RFC #401 v5 worked example. Digests are SHA-256 of the published canonical bytes.
 
 The canonical strings are hashed with the standard library, then again through
 this package's JCS path. When the rfc8785 package is installed, a third
@@ -10,6 +10,7 @@ the same bytes.
 import hashlib
 import json
 import unittest
+from pathlib import Path
 
 from aba_ref.canonicalize import canonical_bytes, digest, digest_bytes
 from aba_ref.verify import check_invocation, check_raw_bytes
@@ -21,6 +22,9 @@ C = VECTORS["canonical"]
 PUBLISHED = (
     "invocation", "approval_record", "att_0000", "att_0001", "att_0002",
     "rb_0001", "mismatch_invocation", "att_0003", "negative_nfd",
+)
+ENTRIES = (
+    "entry_approval", "entry_att_0000", "entry_att_0001", "entry_att_0002", "entry_rb_0001",
 )
 
 
@@ -49,6 +53,30 @@ class PublishedBytes(unittest.TestCase):
         for name, obj in objects.items():
             self.assertEqual(canonical_bytes(obj), C[name].encode("utf-8"), name)
             self.assertEqual(digest(obj), _sha(C[name]), name)
+
+    def test_chain_entry_digests_match_the_published_canonical_bytes(self):
+        import jcs
+        self.assertEqual(D["entry_rb_0001"], D["example_head"])
+        for name in ENTRIES:
+            obj = json.loads(C[name])
+            raw = jcs.canonicalize(obj, utf8=True)
+            if isinstance(raw, str):
+                raw = raw.encode("utf-8")
+            self.assertEqual(raw, C[name].encode("utf-8"), name)
+            self.assertEqual(canonical_bytes(obj), C[name].encode("utf-8"), name)
+            self.assertEqual(_sha(C[name]), D[name], name)
+
+    def test_v4_vectors_file_still_records_the_host_refusal(self):
+        v4_path = Path(__file__).resolve().parents[1] / "testdata" / "rfc401_v4_vectors.json"
+        v4 = json.loads(v4_path.read_text(encoding="utf-8"))
+        old = v4["example"]["records"]["att_0000"]
+        self.assertEqual(old["dispatch_evidence"], "platform_refused_before_send")
+        self.assertNotIn("observed_digest", old)
+        self.assertEqual(_sha(v4["canonical"]["att_0000"]), v4["digests"]["att_0000"])
+        self.assertEqual(v4["digests"]["att_0000"], VECTORS["v4_history"]["digests"]["att_0000"])
+        self.assertEqual(v4["digests"]["example_head"], VECTORS["v4_history"]["digests"]["example_head"])
+        self.assertNotEqual(v4["digests"]["att_0000"], D["att_0000"])
+        self.assertNotEqual(v4["digests"]["example_head"], D["example_head"])
 
     def test_invocation_and_mismatch_lengths(self):
         self.assertEqual(len(C["invocation"].encode("utf-8")), 133)
@@ -131,6 +159,8 @@ class IndependentJcs(unittest.TestCase):
         }
         for name, obj in objects.items():
             self.assertEqual(rfc8785.dumps(obj), C[name].encode("utf-8"), name)
+        for name in ENTRIES:
+            self.assertEqual(rfc8785.dumps(json.loads(C[name])), C[name].encode("utf-8"), name)
 
 
 if __name__ == "__main__":
