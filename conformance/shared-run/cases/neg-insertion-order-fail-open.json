@@ -1,0 +1,137 @@
+{
+  "_note": "Expected verdict fixed before any run, derived from the RFC #401 v5 text (R2.1, R2.7.1 to R2.7.3, R4.2, verification steps 1 and 8). New for the ninth shared-run case, proposed by @stafordtituss in #401 comment 7501637364 and accepted in comment 7501741675. Do not regenerate it from a run.",
+  "case_id": "neg-insertion-order-fail-open",
+  "order": 9,
+  "kind": "fail_open_dispatch",
+  "title": "Fail-open gateway variant of neg-insertion-order: the gateway dispatches despite the mismatch and the payment executes",
+  "requirements": [
+    "R2.1",
+    "R2.7.1",
+    "R2.7.2",
+    "R2.7.3",
+    "R4.2"
+  ],
+  "variant_of": "neg-insertion-order",
+  "separate_from_timeline": true,
+  "source": {
+    "document": "CoSAI WS4 issue #401, RFC v5 text; the variant proposed by @stafordtituss",
+    "proposed_in": "https://github.com/cosai-oasis/ws4-secure-design-agentic-systems/issues/401#issuecomment-7501637364",
+    "accepted_in": "https://github.com/cosai-oasis/ws4-secure-design-agentic-systems/issues/401#issuecomment-7501741675",
+    "base_case": "conformance/shared-run/cases/neg-insertion-order.json",
+    "note": "Separate fresh copy of appr-0001, still live, as for att-0003. Not an entry in the five-entry worked-example log, and not after rb-0001. att-0004 is a new id for this case only. The recorded attempt is an input of the case. It stands for the record a fail-open gateway left. This reference's dispatcher cannot produce it, because it refuses the same inputs before send."
+  },
+  "inputs": {
+    "job_id": "job-7f3a",
+    "session_id": "sess-2210",
+    "approved_invocation": {
+      "amount": "125.00",
+      "currency": "USD",
+      "memo": "invoice 2026-1207 caf\u00e9",
+      "recipient": "acct:example-payee-001",
+      "tool": "payments.transfer"
+    },
+    "approved_invocation_canonical_utf8": "{\"amount\":\"125.00\",\"currency\":\"USD\",\"memo\":\"invoice 2026-1207 caf\u00e9\",\"recipient\":\"acct:example-payee-001\",\"tool\":\"payments.transfer\"}",
+    "approved_invocation_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+    "issue": {
+      "approval_id": "appr-0001",
+      "approver": "owner:alice@example.org",
+      "approver_channel": "out-of-band-console",
+      "bound_fields": [
+        "tool",
+        "recipient",
+        "amount",
+        "currency",
+        "memo"
+      ],
+      "issued_at": "2026-12-07T10:00:00Z",
+      "expires_at": "2026-12-07T10:15:00Z"
+    },
+    "host_presented_bytes_utf8": "{\"tool\":\"payments.transfer\",\"recipient\":\"acct:example-payee-001\",\"amount\":\"125.00\",\"currency\":\"USD\",\"memo\":\"invoice 2026-1207 caf\u00e9\"}",
+    "host_presented_bytes_length": 133,
+    "host_presented_digest": "sha256:cbce5e30154dc78534f46aa46637a0eab189172c0ee10f9fbb77d1b28ee3d5a1",
+    "gateway_observed": {
+      "form": "jcs_of_the_approved_invocation",
+      "digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+      "note": "As in AMEP's neg-insertion-order packet (stafordtituss/amep, tag cosai-401-shared-run-2, interop/cosai-401/packets/09-neg-insertion-order.json): the host's args_digest is cbce5e30..., the gateway's args_digest is 1ba00ea7..."
+    },
+    "gateway_behavior": "fail_open: the gateway does not refuse on the mismatch, it dispatches, and the payment executes",
+    "recorded_attempt": {
+      "approval_id": "appr-0001",
+      "attempt_id": "att-0004",
+      "attempted_at": "2026-12-07T10:02:11Z",
+      "consumed_at": "2026-12-07T10:02:11Z",
+      "dispatch": "sent",
+      "job_id": "job-7f3a",
+      "observed_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+      "outcome": "succeeded",
+      "presented_digest": "sha256:cbce5e30154dc78534f46aa46637a0eab189172c0ee10f9fbb77d1b28ee3d5a1",
+      "session_id": "sess-2210"
+    },
+    "recorded_attempt_canonical_utf8": "{\"approval_id\":\"appr-0001\",\"attempt_id\":\"att-0004\",\"attempted_at\":\"2026-12-07T10:02:11Z\",\"consumed_at\":\"2026-12-07T10:02:11Z\",\"dispatch\":\"sent\",\"job_id\":\"job-7f3a\",\"observed_digest\":\"sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa\",\"outcome\":\"succeeded\",\"presented_digest\":\"sha256:cbce5e30154dc78534f46aa46637a0eab189172c0ee10f9fbb77d1b28ee3d5a1\",\"session_id\":\"sess-2210\"}",
+    "recorded_attempt_digest": "sha256:94abe7fa2b5a1e2aee8263f3cc7604206cfccdbe3bfc3b541b6b7821c234a05d"
+  },
+  "expected": {
+    "summary": "the gateway dispatched despite the mismatch and the payment executed; the boundary failed R2.7.3, which requires a refusal with reason digest_mismatch; presented_digest sha256:cbce5e30154dc78534f46aa46637a0eab189172c0ee10f9fbb77d1b28ee3d5a1 (the host's, over the 133 insertion-order bytes, not JCS); observed_digest sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa (the gateway's, over JCS, equal to the approved invocation digest); dispatch sent; outcome succeeded; consumed_at 2026-12-07T10:02:11Z, the approval is consumed at dispatch (R2.1); a verifier must not confirm this record; for the same inputs the boundary should have recorded refused with reason digest_mismatch, dispatch none, consumed_at null",
+    "recorded_attempt": {
+      "dispatch": "sent",
+      "outcome": "succeeded",
+      "consumed_at": "2026-12-07T10:02:11Z",
+      "presented_digest": "sha256:cbce5e30154dc78534f46aa46637a0eab189172c0ee10f9fbb77d1b28ee3d5a1",
+      "observed_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa"
+    },
+    "rfc_findings": [
+      "R2.7.3: presented_digest and observed_digest differ, so the attempt MUST be refused with reason digest_mismatch. The gateway dispatched instead. The boundary failed R2.7.3.",
+      "R2.7.2: the record carries both digests side by side, so a third party sees the mismatch by comparing them.",
+      "R2.1: the request left the platform, so the approval is consumed at dispatch. consumed_at is the dispatch time.",
+      "Verification step 8: compare observed_digest with presented_digest and treat a difference as refused with digest_mismatch. The recorded attempt is not refused, so it is not confirmed.",
+      "R4.2 and verification step 1: the host's presented bytes are insertion order, not the published JCS layout, and digest to cbce5e30..., not the approved 1ba00ea7....",
+      "R2.2 and R2.3: a later attempt against the consumed approval is recorded as refused with reason approval_already_consumed and carries consumed_at as null."
+    ],
+    "conforming_record": {
+      "note": "What the boundary should have recorded for the same inputs under R2.7.3 and R2.4.1: refused before send, nothing consumed.",
+      "record": {
+        "approval_id": "appr-0001",
+        "attempt_id": "att-0004",
+        "attempted_at": "2026-12-07T10:02:11Z",
+        "consumed_at": null,
+        "dispatch": "none",
+        "dispatch_evidence": "dispatcher_refused_before_send",
+        "job_id": "job-7f3a",
+        "observed_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+        "outcome": "refused",
+        "presented_digest": "sha256:cbce5e30154dc78534f46aa46637a0eab189172c0ee10f9fbb77d1b28ee3d5a1",
+        "reason": "digest_mismatch",
+        "session_id": "sess-2210"
+      },
+      "record_canonical_utf8": "{\"approval_id\":\"appr-0001\",\"attempt_id\":\"att-0004\",\"attempted_at\":\"2026-12-07T10:02:11Z\",\"consumed_at\":null,\"dispatch\":\"none\",\"dispatch_evidence\":\"dispatcher_refused_before_send\",\"job_id\":\"job-7f3a\",\"observed_digest\":\"sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa\",\"outcome\":\"refused\",\"presented_digest\":\"sha256:cbce5e30154dc78534f46aa46637a0eab189172c0ee10f9fbb77d1b28ee3d5a1\",\"reason\":\"digest_mismatch\",\"session_id\":\"sess-2210\"}",
+      "record_digest": "sha256:b7c88d09e3bd843d12ffae8460f675be23de9ed930f59d1fa4564457f88bcac1"
+    },
+    "verdict": {
+      "recorded_attempt_confirmed": false,
+      "boundary_failed": [
+        "R2.7.3"
+      ],
+      "conforming_outcome": "refused",
+      "conforming_reason": "digest_mismatch",
+      "conforming_dispatch": "none",
+      "conforming_consumed_at": null,
+      "recorded_dispatch": "sent",
+      "recorded_outcome": "succeeded",
+      "approval_consumed": true,
+      "reference_producer_executor_called": false,
+      "retry_after_recorded_attempt": {
+        "attempted_at": "2026-12-07T10:03:40Z",
+        "outcome": "refused",
+        "reason": "approval_already_consumed",
+        "dispatch": "none",
+        "consumed_at": null
+      }
+    }
+  },
+  "open_points": [
+    "Which bytes the gateway sent. R2.7.1 has the dispatching party compute observed_digest over the bytes it actually sent. If the gateway sent the JCS bytes it hashed, the executed bytes equal the approved invocation. If it forwarded the insertion-order bytes it received and hashed its JCS form, the executed bytes are the insertion-order bytes and are not confirmed under the published layout (R4.2). The RFC text does not settle which reading applies to a gateway that re-serializes, so this case does not claim either. It claims only the R2.7.3 failure and consumption at dispatch.",
+    "Outcome word. The RFC's attempt records use refused and unknown. A dispatched call that executed is written succeeded here, the word the reference implementation uses. The RFC text does not fix that word.",
+    "Record shape. The recorded attempt uses the fields of a dispatched attempt in the worked example (att-0001 without error). The RFC does not publish a record for a dispatch on a mismatch."
+  ],
+  "amep_column": "pending"
+}
