@@ -1,0 +1,480 @@
+[
+  {
+    "class_uid": 6003,
+    "category_uid": 6,
+    "activity_id": 1,
+    "type_uid": 600301,
+    "severity_id": 1,
+    "time": 1796637600000,
+    "metadata": {
+      "version": "1.9.0",
+      "profiles": [
+        "ai_operation",
+        "security_control",
+        "record_integrity"
+      ],
+      "product": {
+        "name": "example-dispatcher"
+      },
+      "correlation_uid": "job-7f3a",
+      "uid": "appr-0001"
+    },
+    "message_context": {
+      "uid": "sess-2210",
+      "service": {
+        "name": "payments"
+      }
+    },
+    "actor": {
+      "user": {
+        "uid": "owner:alice@example.org"
+      }
+    },
+    "src_endpoint": {
+      "name": "out-of-band-console"
+    },
+    "api": {
+      "operation": "payments.transfer"
+    },
+    "delegation": {
+      "uid": "appr-0001",
+      "created_time": 1796637600000
+    },
+    "action_id": 1,
+    "disposition_id": 8,
+    "status_id": 1,
+    "unmapped": {
+      "approver_channel": "out-of-band-console",
+      "bound_fields": [
+        "tool",
+        "recipient",
+        "amount",
+        "currency",
+        "memo"
+      ],
+      "canonicalization": "RFC8785-JCS;UTF-8;no-unicode-normalization;sha256",
+      "digest_scope": "full",
+      "excluded_fields": [],
+      "expires_at": "2026-12-07T10:15:00Z",
+      "invocation_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+      "max_uses": 1,
+      "rfc401_record_digest": "sha256:2fe88dafcb4b3a72ac93bf3b7db4a7b1efc1e1b327d5b009ec8b7b2e8144682b",
+      "rfc401_log_entry_digest": "sha256:644b309b15d75698562dcae6738667d19f93fb17b4690710f11591ae3f897f5c"
+    },
+    "attestation_list": [
+      {
+        "uid": "appr-0001",
+        "authority_uid": "example-dispatcher",
+        "chain_uid": "job-7f3a",
+        "fingerprint": {
+          "algorithm_id": 3,
+          "algorithm": "SHA-256",
+          "serialization_id": 2,
+          "serialization": "JCS",
+          "encoding_id": 1,
+          "encoding": "Hex",
+          "value": "6467b825ea17ff943b030d4db6d0d8c71b0ed6b8b2219cb86be349051a2eeba5"
+        }
+      }
+    ]
+  },
+  {
+    "class_uid": 6003,
+    "category_uid": 6,
+    "activity_id": 1,
+    "type_uid": 600301,
+    "severity_id": 1,
+    "time": 1796637710000,
+    "metadata": {
+      "version": "1.9.0",
+      "profiles": [
+        "ai_operation",
+        "security_control",
+        "record_integrity"
+      ],
+      "product": {
+        "name": "example-dispatcher"
+      },
+      "correlation_uid": "job-7f3a",
+      "uid": "att-0000"
+    },
+    "message_context": {
+      "uid": "sess-2210",
+      "service": {
+        "name": "payments"
+      }
+    },
+    "actor": {
+      "application": {
+        "name": "example-agent-host"
+      }
+    },
+    "src_endpoint": {
+      "name": "example-agent-host"
+    },
+    "api": {
+      "operation": "payments.transfer",
+      "request": {
+        "uid": "att-0000"
+      }
+    },
+    "delegation": {
+      "uid": "appr-0001",
+      "created_time": 1796637600000
+    },
+    "action_id": 2,
+    "disposition_id": 2,
+    "status_id": 2,
+    "status_detail": "schema_validation",
+    "unmapped": {
+      "consumed_at": null,
+      "dispatch": "none",
+      "dispatch_evidence": "dispatcher_refused_before_send",
+      "evidence_operator": "other_operator",
+      "impact": "high",
+      "observed_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+      "presented_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+      "rfc401_record_digest": "sha256:badfb3ced4911d06ed1932a531e733081281490369a214c7aa801228ec822071",
+      "rfc401_log_entry_digest": "sha256:1738a9a51b1c12532d304faba2b27b67faa5cdfa7f6a1a6d94ec66269908c908"
+    },
+    "attestation_list": [
+      {
+        "uid": "att-0000",
+        "authority_uid": "example-dispatcher",
+        "chain_uid": "job-7f3a",
+        "prev_event": {
+          "uid": "appr-0001",
+          "type_uid": 600301,
+          "fingerprint": {
+            "algorithm_id": 3,
+            "algorithm": "SHA-256",
+            "value": "6467b825ea17ff943b030d4db6d0d8c71b0ed6b8b2219cb86be349051a2eeba5"
+          }
+        },
+        "fingerprint": {
+          "algorithm_id": 3,
+          "algorithm": "SHA-256",
+          "serialization_id": 2,
+          "serialization": "JCS",
+          "encoding_id": 1,
+          "encoding": "Hex",
+          "value": "8ca365761e826d30614adbebc13d3c2aa7b6c160936a7d9e27bf7bd03e74637a"
+        }
+      }
+    ]
+  },
+  {
+    "class_uid": 6003,
+    "category_uid": 6,
+    "activity_id": 1,
+    "type_uid": 600301,
+    "severity_id": 1,
+    "time": 1796637731000,
+    "metadata": {
+      "version": "1.9.0",
+      "profiles": [
+        "ai_operation",
+        "security_control",
+        "record_integrity"
+      ],
+      "product": {
+        "name": "example-dispatcher"
+      },
+      "correlation_uid": "job-7f3a",
+      "uid": "att-0001"
+    },
+    "message_context": {
+      "uid": "sess-2210",
+      "service": {
+        "name": "payments"
+      }
+    },
+    "actor": {
+      "application": {
+        "name": "example-agent-host"
+      }
+    },
+    "src_endpoint": {
+      "name": "example-agent-host"
+    },
+    "api": {
+      "operation": "payments.transfer",
+      "request": {
+        "uid": "att-0001"
+      }
+    },
+    "delegation": {
+      "uid": "appr-0001",
+      "created_time": 1796637600000
+    },
+    "action_id": 1,
+    "disposition_id": 1,
+    "status_id": 0,
+    "status_detail": "upstream_timeout",
+    "unmapped": {
+      "consumed_at": "2026-12-07T10:02:11Z",
+      "dispatch": "sent",
+      "observed_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+      "presented_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+      "rfc401_record_digest": "sha256:0001ea48293a27ef4724879a19baf35073c768d06d3c6095ec7489ec04409894",
+      "rfc401_log_entry_digest": "sha256:16224301549d56a413d2abfb317b35381836f027cff0c9aef20b8284117cdbbd"
+    },
+    "attestation_list": [
+      {
+        "uid": "att-0001",
+        "authority_uid": "example-dispatcher",
+        "chain_uid": "job-7f3a",
+        "prev_event": {
+          "uid": "att-0000",
+          "type_uid": 600301,
+          "fingerprint": {
+            "algorithm_id": 3,
+            "algorithm": "SHA-256",
+            "value": "8ca365761e826d30614adbebc13d3c2aa7b6c160936a7d9e27bf7bd03e74637a"
+          }
+        },
+        "fingerprint": {
+          "algorithm_id": 3,
+          "algorithm": "SHA-256",
+          "serialization_id": 2,
+          "serialization": "JCS",
+          "encoding_id": 1,
+          "encoding": "Hex",
+          "value": "5918906b903909c6506d6db6c1097e4ffb26e7170a3cf5585194f9a9a31c74f7"
+        }
+      }
+    ]
+  },
+  {
+    "class_uid": 6003,
+    "category_uid": 6,
+    "activity_id": 1,
+    "type_uid": 600301,
+    "severity_id": 1,
+    "time": 1796637820000,
+    "metadata": {
+      "version": "1.9.0",
+      "profiles": [
+        "ai_operation",
+        "security_control",
+        "record_integrity"
+      ],
+      "product": {
+        "name": "example-dispatcher"
+      },
+      "correlation_uid": "job-7f3a",
+      "uid": "att-0002"
+    },
+    "message_context": {
+      "uid": "sess-2210",
+      "service": {
+        "name": "payments"
+      }
+    },
+    "actor": {
+      "application": {
+        "name": "example-agent-host"
+      }
+    },
+    "src_endpoint": {
+      "name": "example-agent-host"
+    },
+    "api": {
+      "operation": "payments.transfer",
+      "request": {
+        "uid": "att-0002"
+      }
+    },
+    "delegation": {
+      "uid": "appr-0001",
+      "created_time": 1796637600000
+    },
+    "action_id": 2,
+    "disposition_id": 2,
+    "status_id": 2,
+    "status_detail": "outcome_unknown",
+    "unmapped": {
+      "consumed_at": null,
+      "dispatch": "none",
+      "dispatch_evidence": "blocked_before_send",
+      "presented_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+      "rfc401_record_digest": "sha256:0bc57fc7e91e7ee15a5e9d2056924dad7c708554f7c30c17f1cddca40d894d3f",
+      "rfc401_log_entry_digest": "sha256:1d0088ae94312f700ba98dcede0bac0d69516e09509ebaa6b4e2069db79a3d15"
+    },
+    "attestation_list": [
+      {
+        "uid": "att-0002",
+        "authority_uid": "example-dispatcher",
+        "chain_uid": "job-7f3a",
+        "prev_event": {
+          "uid": "att-0001",
+          "type_uid": 600301,
+          "fingerprint": {
+            "algorithm_id": 3,
+            "algorithm": "SHA-256",
+            "value": "5918906b903909c6506d6db6c1097e4ffb26e7170a3cf5585194f9a9a31c74f7"
+          }
+        },
+        "fingerprint": {
+          "algorithm_id": 3,
+          "algorithm": "SHA-256",
+          "serialization_id": 2,
+          "serialization": "JCS",
+          "encoding_id": 1,
+          "encoding": "Hex",
+          "value": "3c3cf0222565f03e4c322b359f88affe8e049993fcdb3a79946179c4ef82c6be"
+        }
+      }
+    ]
+  },
+  {
+    "class_uid": 6003,
+    "category_uid": 6,
+    "activity_id": 2,
+    "type_uid": 600302,
+    "severity_id": 1,
+    "time": 1796637900000,
+    "metadata": {
+      "version": "1.9.0",
+      "profiles": [
+        "ai_operation",
+        "record_integrity"
+      ],
+      "product": {
+        "name": "example-dispatcher"
+      },
+      "correlation_uid": "job-7f3a",
+      "uid": "rb-0001"
+    },
+    "message_context": {
+      "uid": "sess-2210",
+      "service": {
+        "name": "payments"
+      }
+    },
+    "actor": {
+      "application": {
+        "name": "example-dispatcher"
+      }
+    },
+    "src_endpoint": {
+      "name": "example-dispatcher"
+    },
+    "api": {
+      "operation": "payments.transfer",
+      "request": {
+        "uid": "rb-0001"
+      }
+    },
+    "delegation": {
+      "uid": "appr-0001",
+      "created_time": 1796637600000
+    },
+    "status_id": 0,
+    "status_detail": "original_request_may_still_land",
+    "unmapped": {
+      "attempt_id": "att-0001",
+      "method": "idempotency-key-lookup",
+      "result": "inconclusive",
+      "rfc401_record_digest": "sha256:2e2eafa4c11649e08f9bc06fed57292ba4622b8ab4f256e4307432918454e29d",
+      "rfc401_log_entry_digest": "sha256:98df064ed7c779d7347ba88c9835b747f650283602503bbf167ff31a2f811b8d"
+    },
+    "attestation_list": [
+      {
+        "uid": "rb-0001",
+        "authority_uid": "example-dispatcher",
+        "chain_uid": "job-7f3a",
+        "prev_event": {
+          "uid": "att-0002",
+          "type_uid": 600301,
+          "fingerprint": {
+            "algorithm_id": 3,
+            "algorithm": "SHA-256",
+            "value": "3c3cf0222565f03e4c322b359f88affe8e049993fcdb3a79946179c4ef82c6be"
+          }
+        },
+        "fingerprint": {
+          "algorithm_id": 3,
+          "algorithm": "SHA-256",
+          "serialization_id": 2,
+          "serialization": "JCS",
+          "encoding_id": 1,
+          "encoding": "Hex",
+          "value": "26de53c3b40acc731df78230efe9128404ccd0e214e5d67bef9bc3a6b1b4b62a"
+        }
+      }
+    ]
+  },
+  {
+    "class_uid": 6003,
+    "category_uid": 6,
+    "activity_id": 1,
+    "type_uid": 600301,
+    "severity_id": 1,
+    "time": 1796637680000,
+    "metadata": {
+      "version": "1.9.0",
+      "profiles": [
+        "ai_operation",
+        "security_control",
+        "record_integrity"
+      ],
+      "product": {
+        "name": "example-dispatcher"
+      },
+      "correlation_uid": "job-7f3a",
+      "uid": "att-0003"
+    },
+    "message_context": {
+      "uid": "sess-2210",
+      "service": {
+        "name": "payments"
+      }
+    },
+    "actor": {
+      "application": {
+        "name": "example-agent-host"
+      }
+    },
+    "src_endpoint": {
+      "name": "example-agent-host"
+    },
+    "api": {
+      "operation": "payments.transfer",
+      "request": {
+        "uid": "att-0003"
+      }
+    },
+    "delegation": {
+      "uid": "appr-0001",
+      "created_time": 1796637600000
+    },
+    "action_id": 2,
+    "disposition_id": 2,
+    "status_id": 2,
+    "status_detail": "digest_mismatch",
+    "unmapped": {
+      "consumed_at": null,
+      "dispatch": "none",
+      "dispatch_evidence": "dispatcher_refused_before_send",
+      "observed_digest": "sha256:5ee5bdc98f4dcdb6cca936375754cf8826529e36c912ac1801170b2605039a81",
+      "presented_digest": "sha256:1ba00ea744a13e6e4a3654b19550be25c6b596cdf81397009ea2d68d7e4186aa",
+      "rfc401_record_digest": "sha256:329a8c7eb34ceb27847ee6c10ab5d76d0cddd640bd18fa0a1c900d457d4915be"
+    },
+    "attestation_list": [
+      {
+        "uid": "att-0003",
+        "authority_uid": "example-dispatcher",
+        "fingerprint": {
+          "algorithm_id": 3,
+          "algorithm": "SHA-256",
+          "serialization_id": 2,
+          "serialization": "JCS",
+          "encoding_id": 1,
+          "encoding": "Hex",
+          "value": "3bf370b1a09769be1487fc9f2ae3cdd5fb54edc0d62c334ecec9072c249f0be9"
+        }
+      }
+    ]
+  }
+]
