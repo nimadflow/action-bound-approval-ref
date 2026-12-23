@@ -1,13 +1,13 @@
 # action-bound-approval-ref
 
-A small reference implementation of **action-bound one-time approval**, the human-in-the-loop pattern proposed in CoSAI WS4 issue #401.
-
-This tree follows the **v4** record rules: dispatcher-computed `observed_digest` (R2.7) and the v3 dispatch and read-back rules those vectors use (R2.4, R2.6). The worked example is the **v5** patch of att-0000. It started as the v2.1 record rules. The sections below say which rules are in this code and which are not.
+This is the reference implementation reproducing the CoSAI WS4 RFC #401 v5 worked example.
 
 Author: Sang Hyun Hwang (@nimadflow), Independent Researcher (South Korea)
 License: Apache-2.0
 
 ## What this is, and what it is not
+
+A small reference implementation of **action-bound one-time approval**, the human-in-the-loop pattern proposed in CoSAI WS4 issue #401.
 
 It reproduces the RFC's synthetic worked example byte for byte and shows that the pattern can actually run: canonicalize an invocation, issue an approval bound to it, spend the approval when a call is dispatched, record every attempt including refused ones, append a read-back without editing the unknown attempt, keep an append-only hash-chained log, and verify that log from the command line.
 
@@ -76,6 +76,10 @@ att-0002 and rb-0001 are still the v3 records. v4 left their bytes alone, and v5
 The lifecycle tests drive `issue_approval`, `attempt`, and `read_back` with the example's ids and timestamps and require the records to be identical to the published ones. att-0003 is produced the same way on a fresh copy of the approval, with `attempt_id` set to `att-0003`.
 
 A success record that carries the approved value only in `presented_digest`, with `observed_digest` missing or equal to the `"1250.00"` digest, does not verify. An implementation that accepts that record has not implemented R2.7.
+
+## Version history
+
+This tree started as the v2.1 record rules. It follows the **v4** record rules: dispatcher-computed `observed_digest` (R2.7) and the v3 dispatch and read-back rules those vectors use (R2.4, R2.6). The worked example is the **v5** patch of att-0000. The sections below say which rules are in this code and which are not.
 
 ## Shared run with AMEP
 
